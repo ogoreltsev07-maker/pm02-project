@@ -1,0 +1,5 @@
+[
+  {"title": "Основы программирования на Python", "author": "Иванов И.И.", "year": "2023", "url": "https://e.lanbook.com/book/1001"},
+  {"title": "Базы данных: проектирование и реализация", "author": "Петров П.П.", "year": "2022", "url": "https://e.lanbook.com/book/1002"},
+  {"title": "Компьютерные сети", "author": "Сидоров С.С.", "year": "2021", "url": "https://e.lanbook.com/book/1003"}
+]

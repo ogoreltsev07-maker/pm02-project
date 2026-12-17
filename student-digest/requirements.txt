@@ -1,0 +1,7 @@
+fastapi>=0.106
+httpx>=0.28
+uvicorn>=0.23
+pydantic>=2.5
+beautifulsoup4>=4.12
+pytest>=7.4
+respx>=0.23
