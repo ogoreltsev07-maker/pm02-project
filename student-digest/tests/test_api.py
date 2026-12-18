@@ -15,10 +15,17 @@ def get(path: str):
     return asyncio.run(_get())
 
 def _mock_all_ok():
+    """Моки всех трёх источников; возвращает маршруты для перенастройки."""
     return {
-        "weather": respx.get(WEATHER_URL).mock(return_value=httpx.Response(200, json=WEATHER_RAW)),
-        "places": respx.post(OVERPASS_URL).mock(return_value=httpx.Response(200, json=PLACES_RAW)),
-        "books": respx.get(LAN_SEARCH_URL).mock(return_value=httpx.Response(200, text=LAN_HTML)),
+        "weather": respx.route(
+            method="GET", url__startswith=WEATHER_URL
+        ).mock(return_value=httpx.Response(200, json=WEATHER_RAW)),
+        "places": respx.route(
+            method="POST", url=OVERPASS_URL
+        ).mock(return_value=httpx.Response(200, json=PLACES_RAW)),
+        "books": respx.route(
+            method="GET", url__startswith=LAN_SEARCH_URL
+        ).mock(return_value=httpx.Response(200, text=LAN_HTML)),
     }
 
 def test_digest_200():

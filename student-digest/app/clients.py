@@ -6,7 +6,7 @@ OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 LAN_SEARCH_URL = "https://e.lanbook.com/search"  # TODO: уточни реальный URL поиска (DevTools)
 LAN_QUERY = "программирование"
 KAZAN = {"latitude": 55.7963, "longitude": 49.1088}
-UA = {"User-Agent": "StudentDigest/1.0 (учебный проект)"}
+UA = {"User-Agent": "StudentDigest/1.0 (educational project)"}
 
 OVERPASS_Q = """
 [out:json][timeout:10];
