@@ -58,3 +58,8 @@ def test_cache_prevents_second_api_call():
 
 def test_health():
     assert get("/health").json() == {"status": "ok"}
+
+def test_index_page():
+    r = get("/")
+    assert r.status_code == 200
+    assert "Дайджест студента" in r.text
