@@ -1,13 +1,13 @@
-"""Нормализация, парсинг каталога, TTL-кэш и сборка дайджеста."""
-import json, time
+"""Нормализация, парсинг реального каталога, TTL-кэш и сборка дайджеста. Mock-данных нет."""
+import re, time
 from datetime import datetime
-from pathlib import Path
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from .clients import ApiError, get_weather, get_places, get_books_html, LAN_SEARCH_URL
-from .models import Weather, Place, Book, Digest, SourceStatus
+from .clients import (ApiError, DEFAULT_CITY, LAN_BASE, LAN_TERM,
+                      geocode_city, reverse_city, get_weather, get_places, get_books_html)
+from .models import Location, Weather, Place, Book, Digest, SourceStatus
 
 WMO = {0: "ясно", 1: "преимущественно ясно", 2: "переменная облачность",
        3: "пасмурно", 45: "туман", 51: "морось", 61: "небольшой дождь",
@@ -16,9 +16,10 @@ WMO = {0: "ясно", 1: "преимущественно ясно", 2: "пере
 
 AMENITY_RU = {"library": "библиотека", "cafe": "кафе", "fast_food": "фастфуд"}
 
-# ЗАГЛУШКИ: уточни селекторы карточек каталога Лань через DevTools (F12)
-LAN_SEL = {"item": "div.book-card", "title": ".book-card__title",
-           "author": ".book-card__author", "year": ".book-card__year", "link": "a"}
+BOOK_RE = re.compile(r"/book/\d+")
+YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
+AUTHOR_RE = re.compile(r"[А-ЯЁ][а-яё]{1,20}\s+[А-ЯЁ]\.\s?[А-ЯЁ]\.")
+
 
 def normalize_weather(raw: dict) -> Weather:
     cur = raw["current"]
@@ -26,6 +27,7 @@ def normalize_weather(raw: dict) -> Weather:
                    wind_speed=round(cur["wind_speed_10m"], 1),
                    description=WMO.get(cur["weather_code"], "неизвестно"),
                    time=cur["time"])
+
 
 def normalize_places(raw: dict) -> list[Place]:
     places = []
@@ -39,26 +41,35 @@ def normalize_places(raw: dict) -> list[Place]:
                             lat=el["lat"], lon=el["lon"], address=addr or None))
     return places
 
-def parse_books(html: str) -> list[Book]:
+
+def parse_books(html: str, base: str = LAN_BASE, limit: int = 12) -> list[Book]:
+    """Ищем реальные ссылки на страницы книг (/book/<id>) — устойчиво к смене вёрстки."""
     soup = BeautifulSoup(html, "html.parser")
-    books = []
-    for card in soup.select(LAN_SEL["item"]):
-        title = card.select_one(LAN_SEL["title"])
-        if not title:
+    books, seen = [], set()
+    for a in soup.find_all("a", href=True):
+        if not BOOK_RE.search(a["href"]):
             continue
-        author = card.select_one(LAN_SEL["author"])
-        year = card.select_one(LAN_SEL["year"])
-        link = card.select_one(LAN_SEL["link"])
-        books.append(Book(title=title.get_text(strip=True),
-                          author=author.get_text(strip=True) if author else "не указан",
-                          year=year.get_text(strip=True) if year else "",
-                          url=urljoin(LAN_SEARCH_URL, link["href"])
-                          if link and link.get("href") else LAN_SEARCH_URL))
+        url = urljoin(base, a["href"])
+        if url in seen:
+            continue
+        title = a.get_text(" ", strip=True) or (a.get("title") or "").strip()
+        if len(title) < 4:
+            continue
+        parent = a.find_parent(["li", "article", "div", "tr"])
+        ctx = parent.get_text(" ", strip=True) if parent else title
+        author = AUTHOR_RE.search(ctx)
+        year = YEAR_RE.search(ctx)
+        if author and author.group(0) in title:
+            title = title.replace(author.group(0), "").strip(" ,.-")
+        seen.add(url)
+        books.append(Book(title=title[:200],
+                          author=author.group(0) if author else "не указан",
+                          year=year.group(0) if year else "",
+                          url=url))
+        if len(books) >= limit:
+            break
     return books
 
-def load_books_mock() -> list[Book]:
-    path = Path(__file__).parent / "data" / "books_mock.json"
-    return [Book(**x) for x in json.loads(path.read_text(encoding="utf-8"))]
 
 class TTLCache:
     def __init__(self, ttl: float = 600):
@@ -71,14 +82,27 @@ class TTLCache:
             return item[0]
         return None
 
-    def get_stale(self, key):          # fallback: просроченные данные
+    def get_stale(self, key):
         item = self._data.get(key)
         return item[0] if item else None
 
     def set(self, key, value):
         self._data[key] = (value, time.monotonic())
 
-async def _get_source(cache, key, produce, fallback=None):
+
+async def resolve_location(city: str | None = None,
+                           lat: float | None = None, lon: float | None = None) -> Location:
+    if lat is not None and lon is not None:
+        try:
+            return Location(**await reverse_city(lat, lon))
+        except ApiError:
+            return Location(name="Ваше местоположение", lat=lat, lon=lon)
+    if city:
+        return Location(**await geocode_city(city))
+    return Location(**DEFAULT_CITY)
+
+
+async def _get_source(cache, key, produce):
     cached = cache.get(key)
     if cached is not None:
         return cached, "ok"
@@ -92,26 +116,27 @@ async def _get_source(cache, key, produce, fallback=None):
         stale = cache.get_stale(key)
         if stale is not None:
             return stale, "stale"
-        if fallback is not None:
-            try:
-                return fallback(), "mock"
-            except (OSError, ValueError):
-                pass
         return None, "error"
 
-async def _weather():
-    return normalize_weather(await get_weather())
 
-async def _places():
-    return normalize_places(await get_places())
+async def build_digest(cache: TTLCache, location: Location,
+                       radius: int = 1500, term: str = LAN_TERM) -> Digest:
+    geo = f"{location.lat:.3f},{location.lon:.3f}"
 
-async def _books():
-    return parse_books(await get_books_html())
+    async def _weather():
+        return normalize_weather(await get_weather(location.lat, location.lon))
 
-async def build_digest(cache: TTLCache) -> Digest:
-    weather, w = await _get_source(cache, "weather", _weather)
-    places, p = await _get_source(cache, "places", _places)
-    books, b = await _get_source(cache, "books", _books, fallback=load_books_mock)
+    async def _places():
+        return normalize_places(await get_places(location.lat, location.lon, radius))
+
+    async def _books():
+        return parse_books(await get_books_html(term))
+
+    weather, w = await _get_source(cache, f"weather:{geo}", _weather)
+    places, p = await _get_source(cache, f"places:{geo}:{radius}", _places)
+    books, b = await _get_source(cache, f"books:{term}", _books)
+
     return Digest(generated_at=datetime.now().isoformat(timespec="seconds"),
-                  weather=weather, places=places or [], books=books or [],
+                  location=location, weather=weather,
+                  places=places or [], books=books or [],
                   sources=SourceStatus(weather=w, places=p, books=b))

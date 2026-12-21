@@ -3,232 +3,279 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Дайджест студента — Казань</title>
+<title>Дайджест студента — погода, места, книги</title>
+<meta name="description" content="Агрегатор реальных данных для студента: погода в твоём городе, места рядом и книги ЭБС «Лань».">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
 <style>
 :root{
-  --bg0:#070b1d; --bg1:#0d1330;
-  --surface:rgba(21,29,66,.55); --surface2:rgba(30,41,92,.5);
-  --line:rgba(140,158,255,.16); --line2:rgba(140,158,255,.32);
-  --text:#eef1ff; --muted:#9aa5d6; --faint:#6b76ab;
-  --cyan:#38e1ff; --violet:#8b5cf6; --magenta:#f472b6; --amber:#ffc24b;
-  --ok:#3ddc97; --warn:#ffc24b; --danger:#ff6b81; --info:#7cc7ff;
-  --nav-h:72px; --r:20px;
+  --bg0:#06091a; --bg1:#0b1130;
+  --surface:rgba(20,28,64,.55); --surface2:rgba(30,41,92,.5); --scrim:rgba(4,7,20,.72);
+  --line:rgba(140,158,255,.16); --line2:rgba(140,158,255,.34);
+  --text:#eaeefc; --muted:#98a2cf; --faint:#6a74a8;
+  --cyan:#35e0ff; --violet:#8b5cf6; --magenta:#f472b6; --amber:#ffb43a;
+  --ok:#34d399; --warn:#fbbf24; --danger:#fb7185; --info:#60a5fa;
+  --accent:var(--cyan);
+  --nav-h:74px; --r:20px;
   --font:'Segoe UI','Inter',system-ui,-apple-system,sans-serif;
   --serif:Georgia,'Times New Roman',serif;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  font-family:var(--font); background:var(--bg0); color:var(--text);
-  min-height:100vh; overflow-x:hidden; line-height:1.5;
-}
+html{scroll-behavior:smooth;scrollbar-color:var(--violet) var(--bg0);scrollbar-width:thin}
+body{font-family:var(--font);background:var(--bg0);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.5}
 ::selection{background:rgba(139,92,246,.45)}
-::-webkit-scrollbar{width:11px}
+::-webkit-scrollbar{width:11px;height:9px}
 ::-webkit-scrollbar-track{background:var(--bg0)}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--violet),var(--cyan));border-radius:8px;border:2px solid var(--bg0)}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--magenta),var(--cyan))}
-html{scrollbar-color:var(--violet) var(--bg0);scrollbar-width:thin}
-button{font-family:inherit;cursor:pointer}
-input,select{font-family:inherit}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:8px}
 
-/* ---------- фон: аврора + снег + зерно ---------- */
-.aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
-  background:radial-gradient(1200px 800px at 80% -10%,#1a2350 0%,transparent 60%),
-             radial-gradient(1000px 700px at -10% 110%,#141a45 0%,transparent 55%),var(--bg0)}
-.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform}
-.b1{width:55vw;height:55vw;left:-12vw;top:-18vw;background:radial-gradient(circle,#2b3a8f,transparent 65%);animation:drift1 26s ease-in-out infinite alternate}
-.b2{width:44vw;height:44vw;right:-10vw;top:6vh;background:radial-gradient(circle,#6d3bb8,transparent 65%);animation:drift2 32s ease-in-out infinite alternate}
-.b3{width:38vw;height:38vw;left:24vw;bottom:-20vw;background:radial-gradient(circle,#0e5f74,transparent 65%);animation:drift3 38s ease-in-out infinite alternate}
-.b4{width:26vw;height:26vw;right:16vw;bottom:-8vw;background:radial-gradient(circle,#8a2f63,transparent 65%);opacity:.35;animation:drift2 44s ease-in-out infinite alternate-reverse}
-@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.15)}}
-@keyframes drift2{to{transform:translate(-8vw,9vh) scale(.9)}}
-@keyframes drift3{to{transform:translate(6vw,-8vh) scale(1.12)}}
+/* фон */
+.aurora{position:fixed;inset:-6vh -6vw;z-index:0;overflow:hidden;pointer-events:none;
+  background:radial-gradient(1200px 820px at 82% -12%,#18205a 0%,transparent 62%),
+             radial-gradient(1000px 700px at -12% 112%,#121745 0%,transparent 58%),var(--bg0);
+  will-change:transform}
+.blob{position:absolute;border-radius:50%;filter:blur(92px);opacity:.5;will-change:transform}
+.b1{width:56vw;height:56vw;left:-12vw;top:-16vw;background:radial-gradient(circle,#2a3a95,transparent 66%);animation:d1 27s ease-in-out infinite alternate}
+.b2{width:46vw;height:46vw;right:-10vw;top:4vh;background:radial-gradient(circle,#6f38bd,transparent 66%);animation:d2 33s ease-in-out infinite alternate}
+.b3{width:40vw;height:40vw;left:22vw;bottom:-20vw;background:radial-gradient(circle,#0d6a80,transparent 66%);animation:d3 39s ease-in-out infinite alternate}
+.b4{width:28vw;height:28vw;right:14vw;bottom:-10vw;background:radial-gradient(circle,#93306c,transparent 66%);opacity:.34;animation:d2 46s ease-in-out infinite alternate-reverse}
+@keyframes d1{to{transform:translate(9vw,7vh) scale(1.14)}}
+@keyframes d2{to{transform:translate(-8vw,9vh) scale(.9)}}
+@keyframes d3{to{transform:translate(6vw,-8vh) scale(1.12)}}
 #snow{position:fixed;inset:0;z-index:1;pointer-events:none}
 .grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-/* ---------- навигация ---------- */
-.nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:50;
-  display:flex;align-items:center;gap:20px;padding:0 clamp(16px,4vw,44px);
-  background:rgba(9,13,34,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+/* навигация */
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:50;display:flex;align-items:center;gap:18px;
+  padding:0 clamp(14px,3.6vw,42px);background:rgba(7,11,30,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
   border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:17px;letter-spacing:.2px;white-space:nowrap}
-.logo svg{filter:drop-shadow(0 0 8px rgba(56,225,255,.6))}
-.logo small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:1.6px;text-transform:uppercase}
-.nav-links{display:flex;gap:4px;margin-left:8px}
-.nav-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;padding:8px 13px;border-radius:11px;transition:.25s}
-.nav-links a:hover{color:var(--text);background:rgba(139,92,246,.14)}
-.nav-links a.active{color:var(--cyan);background:rgba(56,225,255,.1)}
-.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
-.pill{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;padding:7px 13px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta));box-shadow:0 0 12px rgba(139,92,246,.7);transition:width .12s linear}
+.logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:16.5px;white-space:nowrap}
+.logo svg{filter:drop-shadow(0 0 8px rgba(53,224,255,.6));animation:spin 34s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo small{display:block;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.7px;text-transform:uppercase}
+.nav-links{display:flex;gap:3px;margin-left:6px}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:700;padding:8px 13px;border-radius:11px;transition:.25s;white-space:nowrap}
+.nav-links a:hover{color:var(--text);background:rgba(139,92,246,.15)}
+.nav-links a.active{color:var(--cyan);background:rgba(53,224,255,.11);box-shadow:inset 0 0 0 1px rgba(53,224,255,.25)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:9px}
+.pill{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;padding:7px 13px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
 .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
-.pill.online{color:var(--ok);border-color:rgba(61,220,151,.4)}
+.pill.online{color:var(--ok);border-color:rgba(52,211,153,.42)}
 .pill.online .dot{background:var(--ok);box-shadow:0 0 9px var(--ok);animation:pulse 2s infinite}
-.pill.demo{color:var(--warn);border-color:rgba(255,194,75,.4)}
-.pill.demo .dot{background:var(--warn);box-shadow:0 0 9px var(--warn)}
-@keyframes pulse{50%{opacity:.45}}
-.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);color:var(--muted);font-size:17px;display:grid;place-items:center;transition:.25s}
+.pill.offline{color:var(--danger);border-color:rgba(251,113,133,.45)}
+.pill.offline .dot{background:var(--danger);box-shadow:0 0 9px var(--danger)}
+.pill.loading{color:var(--info);border-color:rgba(96,165,250,.45)}
+.pill.loading .dot{background:var(--info);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line2);background:var(--surface);color:var(--muted);font-size:16px;display:grid;place-items:center;transition:.25s}
 .icon-btn:hover{color:var(--cyan);border-color:var(--cyan);transform:translateY(-1px)}
-.icon-btn[aria-pressed="true"]{color:var(--cyan);border-color:rgba(56,225,255,.5);background:rgba(56,225,255,.1)}
-.refresh{display:flex;align-items:center;gap:9px;padding:10px 18px;border-radius:12px;border:none;font-weight:700;font-size:14px;color:#06121f;
-  background:linear-gradient(120deg,var(--cyan),#6ee7ff);box-shadow:0 4px 22px rgba(56,225,255,.35);transition:.25s}
-.refresh:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(56,225,255,.5)}
+.icon-btn[aria-pressed="true"]{color:var(--cyan);border-color:rgba(53,224,255,.5);background:rgba(53,224,255,.1)}
+.refresh{display:flex;align-items:center;gap:9px;padding:10px 18px;border-radius:12px;border:none;font-weight:800;font-size:13.5px;color:#04121c;
+  background:linear-gradient(120deg,var(--cyan),#79ecff);box-shadow:0 4px 22px rgba(53,224,255,.34);transition:.25s}
+.refresh:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(53,224,255,.5)}
 .refresh:disabled{opacity:.6;cursor:wait;transform:none}
-.refresh svg{transition:.3s}
-.refresh.spin svg{animation:rot 1s linear infinite}
-@keyframes rot{to{transform:rotate(360deg)}}
+.refresh.spin svg{animation:spin 1s linear infinite}
 
-/* ---------- layout ---------- */
-main{position:relative;z-index:3;max-width:1180px;margin:0 auto;padding:calc(var(--nav-h) + 34px) clamp(16px,4vw,40px) 40px}
-section{scroll-margin-top:calc(var(--nav-h) + 18px);margin-bottom:64px}
-.kicker{font-size:12px;font-weight:800;letter-spacing:2.6px;text-transform:uppercase;color:var(--cyan);margin-bottom:10px}
-h2{font-size:clamp(24px,3.4vw,34px);font-weight:800;letter-spacing:-.4px;margin-bottom:6px}
-.section-sub{color:var(--muted);font-size:14.5px;margin-bottom:22px}
+/* каркас */
+main{position:relative;z-index:3;max-width:1200px;margin:0 auto;padding:calc(var(--nav-h) + 34px) clamp(14px,3.6vw,40px) 40px}
+section{scroll-margin-top:calc(var(--nav-h) + 20px);margin-bottom:66px}
+#places{--accent:var(--magenta)} #books{--accent:var(--amber)} #sources{--accent:var(--info)}
+.kicker{font-size:11.5px;font-weight:800;letter-spacing:2.6px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.kicker::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 45%,transparent),transparent)}
+h2{font-size:clamp(23px,3.2vw,33px);font-weight:800;letter-spacing:-.4px;margin-bottom:6px}
+.section-sub{color:var(--muted);font-size:14px;margin-bottom:20px;max-width:70ch}
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .reveal.in{opacity:1;transform:none}
 
-/* ---------- hero / погода ---------- */
-.hero{display:grid;grid-template-columns:1.25fr .95fr;gap:26px;align-items:stretch}
-.hero-left{padding:34px 36px;border-radius:var(--r);border:1px solid var(--line);
-  background:linear-gradient(150deg,rgba(35,46,105,.55),rgba(15,21,52,.65));backdrop-filter:blur(12px);position:relative;overflow:hidden}
-.hero-left::before{content:'';position:absolute;width:340px;height:340px;border-radius:50%;right:-120px;top:-140px;
-  background:radial-gradient(circle,rgba(139,92,246,.35),transparent 65%);pointer-events:none}
-.greet{font-size:clamp(28px,4.4vw,44px);font-weight:800;letter-spacing:-.8px;line-height:1.12}
+/* hero */
+.hero{display:grid;grid-template-columns:1.2fr .95fr;gap:24px;align-items:stretch}
+.panel{border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(150deg,rgba(34,45,104,.5),rgba(13,19,48,.66));backdrop-filter:blur(12px);position:relative;overflow:hidden}
+.hero-left{padding:32px 34px}
+.hero-left::before{content:'';position:absolute;width:340px;height:340px;border-radius:50%;right:-130px;top:-150px;background:radial-gradient(circle,rgba(139,92,246,.34),transparent 66%);pointer-events:none}
+.greet{font-size:clamp(27px,4.2vw,42px);font-weight:800;letter-spacing:-.8px;line-height:1.12}
 .greet em{font-style:normal;background:linear-gradient(100deg,var(--cyan),var(--violet),var(--magenta));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.date-line{color:var(--muted);font-size:15px;margin-top:10px;text-transform:capitalize}
-.hero-stats{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
-.stat{flex:1;min-width:120px;padding:14px 16px;border-radius:15px;background:rgba(10,15,40,.5);border:1px solid var(--line)}
-.stat b{display:block;font-size:23px;font-weight:800;color:var(--cyan)}
+.date-line{color:var(--muted);font-size:14.5px;margin-top:9px;text-transform:capitalize}
+.city-box{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.field{flex:1;min-width:180px;position:relative}
+.field input{width:100%;padding:11px 14px 11px 38px;border-radius:12px;border:1px solid var(--line2);background:rgba(7,11,30,.62);color:var(--text);font-size:14px;transition:.25s}
+.field input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(53,224,255,.15);outline:none}
+.field input::placeholder{color:var(--faint)}
+.field svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
+.field.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.btn{padding:11px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--surface2);color:var(--text);font-weight:700;font-size:13.5px;transition:.22s;white-space:nowrap}
+.btn:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn.geo{border-color:rgba(139,92,246,.5);color:#cbb8ff}
+.btn.geo:hover{border-color:var(--violet);color:#e6dcff}
+.city-note{margin-top:11px;font-size:12.5px;color:var(--faint);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.city-note b{color:var(--muted);font-weight:700}
+.recent{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.recent-lbl{font-size:11.5px;color:var(--faint);font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.mini{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(10,15,40,.5);color:var(--muted);font-size:12.5px;font-weight:700;transition:.2s}
+.mini:hover{color:var(--cyan);border-color:var(--cyan)}
+.mini.clear{color:var(--faint);border-style:dashed}
+.hero-stats{display:flex;gap:11px;margin-top:24px;flex-wrap:wrap}
+.stat{flex:1;min-width:118px;padding:13px 15px;border-radius:15px;background:rgba(8,12,34,.52);border:1px solid var(--line)}
+.stat b{display:block;font-size:22px;font-weight:800;color:var(--cyan);font-variant-numeric:tabular-nums}
 .stat.violet b{color:var(--violet)} .stat.amber b{color:var(--amber)}
-.stat span{font-size:12px;color:var(--muted);font-weight:600}
-.weather-card{padding:30px 32px;border-radius:var(--r);border:1px solid var(--line);position:relative;overflow:hidden;
-  background:linear-gradient(160deg,rgba(14,60,86,.5),rgba(15,21,52,.7));backdrop-filter:blur(12px);display:flex;flex-direction:column}
-.weather-card::after{content:'';position:absolute;inset:0;background:radial-gradient(400px 200px at 90% 0%,rgba(56,225,255,.14),transparent 60%);pointer-events:none}
-.w-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.w-label{font-size:12px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;color:var(--muted)}
-.temp{font-size:clamp(60px,8vw,92px);font-weight:800;letter-spacing:-3px;line-height:1;margin:10px 0 2px;
+.stat span{font-size:11.5px;color:var(--muted);font-weight:600}
+
+/* погода */
+.weather-card{padding:28px 30px;display:flex;flex-direction:column;background:linear-gradient(160deg,rgba(12,62,88,.5),rgba(13,19,48,.72))}
+.weather-card::after{content:'';position:absolute;inset:0;background:radial-gradient(420px 220px at 92% 0%,rgba(53,224,255,.15),transparent 62%);pointer-events:none}
+.w-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative;z-index:1}
+.w-label{font-size:11.5px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase;color:var(--muted)}
+.temp{font-size:clamp(56px,7.6vw,88px);font-weight:800;letter-spacing:-3px;line-height:1;margin:10px 0 2px;font-variant-numeric:tabular-nums;
   background:linear-gradient(180deg,#fff,#9fdcff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.w-desc{font-size:17px;font-weight:600;color:var(--text)}
+.w-desc{font-size:16.5px;font-weight:600}
 .w-icon{width:86px;height:86px;flex:none}
-.w-icon .spin-slow{animation:rot 14s linear infinite;transform-origin:center}
+.w-icon .spin-slow{animation:spin 15s linear infinite;transform-origin:center}
 .w-icon .bob{animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(5px)}}
 .w-icon .drop{animation:drop 1.4s ease-in infinite}
 .w-icon .drop:nth-child(2){animation-delay:.45s}.w-icon .drop:nth-child(3){animation-delay:.9s}
 @keyframes drop{0%{transform:translateY(0);opacity:0}25%{opacity:1}85%{opacity:1}100%{transform:translateY(12px);opacity:0}}
-.dress{margin-top:16px;padding:12px 15px;border-radius:13px;font-size:13.5px;font-weight:600;color:#ffe3ae;
-  background:rgba(255,194,75,.1);border:1px solid rgba(255,194,75,.28)}
-.w-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:18px}
-.chip-meta{font-size:12.5px;font-weight:600;color:var(--muted);padding:7px 12px;border-radius:99px;background:rgba(10,15,40,.55);border:1px solid var(--line)}
-.badge{font-size:11.5px;font-weight:800;padding:6px 12px;border-radius:99px;letter-spacing:.4px;white-space:nowrap}
-.badge.ok{color:var(--ok);background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.4)}
-.badge.warn{color:var(--warn);background:rgba(255,194,75,.12);border:1px solid rgba(255,194,75,.4)}
-.badge.info{color:var(--info);background:rgba(124,199,255,.12);border:1px solid rgba(124,199,255,.4)}
-.badge.danger{color:var(--danger);background:rgba(255,107,129,.12);border:1px solid rgba(255,107,129,.4)}
-.w-error{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;flex:1;color:var(--muted);text-align:center;padding:20px}
-.w-error b{color:var(--danger);font-size:16px}
+.dress{margin-top:16px;padding:12px 15px;border-radius:13px;font-size:13.5px;font-weight:600;color:#ffe0a8;background:rgba(255,180,58,.1);border:1px solid rgba(255,180,58,.28);position:relative;z-index:1}
+.w-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:auto;padding-top:18px;position:relative;z-index:1}
+.chip-meta{font-size:12.5px;font-weight:600;color:var(--muted);padding:7px 12px;border-radius:99px;background:rgba(8,12,34,.55);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.badge{font-size:11px;font-weight:800;padding:6px 12px;border-radius:99px;letter-spacing:.4px;white-space:nowrap}
+.badge.ok{color:var(--ok);background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.42)}
+.badge.warn{color:var(--warn);background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.42)}
+.badge.danger{color:var(--danger);background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.42)}
+.state-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;flex:1;color:var(--muted);text-align:center;padding:26px 18px;position:relative;z-index:1}
+.state-box b{color:var(--text);font-size:16px}
+.state-box .hint{font-size:13px;max-width:36ch}
 
-/* ---------- панели управления ---------- */
-.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px;padding:16px 18px;border-radius:16px;
-  background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(10px)}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{padding:8px 15px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:13px;font-weight:700;transition:.22s}
-.chip:hover{color:var(--text);border-color:var(--cyan)}
-.chip.active{color:#06121f;background:linear-gradient(120deg,var(--cyan),#7ee9ff);border-color:transparent;box-shadow:0 3px 14px rgba(56,225,255,.35)}
-.chip .n{opacity:.65;font-size:11.5px;margin-left:4px}
-.search{flex:1;min-width:180px;position:relative}
-.search input{width:100%;padding:10px 14px 10px 38px;border-radius:12px;border:1px solid var(--line2);background:rgba(9,13,34,.6);color:var(--text);font-size:14px;transition:.25s}
-.search input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,225,255,.15);outline:none}
-.search input::placeholder{color:var(--faint)}
-.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--faint)}
-select{padding:10px 13px;border-radius:12px;border:1px solid var(--line2);background:rgba(9,13,34,.6);color:var(--text);font-size:13.5px;font-weight:600;cursor:pointer}
-select:focus{border-color:var(--cyan);outline:none}
-.radius-box{display:flex;align-items:center;gap:11px;font-size:13px;font-weight:600;color:var(--muted)}
-.radius-box output{color:var(--cyan);font-weight:800;min-width:58px}
-input[type=range]{-webkit-appearance:none;appearance:none;width:150px;height:5px;border-radius:5px;background:linear-gradient(90deg,var(--cyan),var(--violet));cursor:pointer}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--cyan);box-shadow:0 0 10px rgba(56,225,255,.6);transition:.2s}
-input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
-input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--cyan)}
+/* панели управления */
+.controls{display:flex;flex-wrap:wrap;gap:11px;align-items:center;margin-bottom:18px;padding:15px 17px;border-radius:16px;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(10px)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:12.5px;font-weight:800;transition:.22s}
+.chip:hover{color:var(--text);border-color:var(--accent)}
+.chip.active{color:#0a0714;background:linear-gradient(120deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#fff));border-color:transparent;box-shadow:0 3px 14px color-mix(in srgb,var(--accent) 35%,transparent)}
+.chip .n{opacity:.7;font-size:11px;margin-left:5px}
+select{padding:10px 13px;border-radius:12px;border:1px solid var(--line2);background:rgba(7,11,30,.62);color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+select:focus{border-color:var(--accent);outline:none}
+.range-box{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.range-box output{color:var(--accent);font-weight:800;min-width:56px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:148px;height:5px;border-radius:5px;background:linear-gradient(90deg,var(--accent),var(--violet));cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 60%,transparent);transition:.2s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.18)}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+.count-tag{margin-left:auto;font-size:12px;font-weight:800;color:var(--faint);letter-spacing:.5px}
 
-/* ---------- карточки мест ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:16px}
-.place{padding:20px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(10px);
-  transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s;position:relative;overflow:hidden}
-.place::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--pc,var(--cyan)),transparent);opacity:.85}
-.place:hover{transform:translateY(-5px);border-color:var(--line2);box-shadow:0 14px 34px rgba(3,6,20,.6),0 0 24px color-mix(in srgb,var(--pc,var(--cyan)) 18%,transparent)}
-.place-head{display:flex;gap:13px;align-items:flex-start}
-.place-ico{width:44px;height:44px;flex:none;border-radius:13px;display:grid;place-items:center;color:var(--pc,var(--cyan));
-  background:color-mix(in srgb,var(--pc,var(--cyan)) 13%,transparent);border:1px solid color-mix(in srgb,var(--pc,var(--cyan)) 35%,transparent)}
-.place h3{font-size:15.5px;font-weight:700;line-height:1.3}
-.place .cat{font-size:11.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--pc,var(--cyan));margin-top:3px}
-.place .addr{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px}
-.place-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
-.dist{font-size:12.5px;font-weight:800;color:var(--text);padding:5px 11px;border-radius:99px;background:rgba(10,15,40,.6);border:1px solid var(--line)}
-.map-link{font-size:13px;font-weight:700;color:var(--cyan);text-decoration:none;transition:.2s}
-.map-link:hover{color:#8ff0ff;text-shadow:0 0 12px rgba(56,225,255,.6)}
+/* места */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:15px}
+.place{padding:19px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(10px);text-align:left;color:inherit;
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s;position:relative;overflow:hidden;display:block;width:100%}
+.place::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--pc),transparent);opacity:.9}
+.place:hover{transform:translateY(-5px);border-color:var(--line2);box-shadow:0 14px 34px rgba(2,4,14,.6),0 0 26px color-mix(in srgb,var(--pc) 18%,transparent)}
+.place-head{display:flex;gap:12px;align-items:flex-start}
+.place-ico{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;color:var(--pc);background:color-mix(in srgb,var(--pc) 13%,transparent);border:1px solid color-mix(in srgb,var(--pc) 34%,transparent)}
+.place h3{font-size:15px;font-weight:700;line-height:1.3}
+.place .cat{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--pc);margin-top:3px}
+.place .addr{font-size:12.5px;color:var(--muted);margin-top:11px;min-height:19px}
+.place-foot{display:flex;justify-content:space-between;align-items:center;margin-top:13px}
+.dist{font-size:12px;font-weight:800;padding:5px 11px;border-radius:99px;background:rgba(8,12,34,.6);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.more{font-size:12.5px;font-weight:800;color:var(--pc)}
 
-/* ---------- книги ---------- */
-.book{display:flex;gap:0;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);overflow:hidden;
-  transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .3s}
-.book:hover{transform:translateY(-5px);border-color:var(--line2);box-shadow:0 14px 34px rgba(3,6,20,.6)}
-.spine{width:9px;flex:none;background:linear-gradient(180deg,var(--bc,var(--amber)),color-mix(in srgb,var(--bc,var(--amber)) 40%,#000))}
-.book-body{padding:19px 20px;flex:1;display:flex;flex-direction:column}
-.book h3{font-family:var(--serif);font-size:17.5px;font-weight:700;line-height:1.32;margin-bottom:7px}
-.book .author{font-size:13.5px;color:var(--muted)}
-.book-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:15px}
-.year{font-size:12px;font-weight:800;color:var(--bc,var(--amber));padding:4px 11px;border-radius:99px;
-  background:color-mix(in srgb,var(--bc,var(--amber)) 12%,transparent);border:1px solid color-mix(in srgb,var(--bc,var(--amber)) 35%,transparent)}
-.book-link{font-size:13px;font-weight:700;color:var(--amber);text-decoration:none}
-.book-link:hover{text-shadow:0 0 12px rgba(255,194,75,.7)}
-.mock-note{display:flex;gap:10px;align-items:center;padding:13px 17px;border-radius:14px;margin-bottom:18px;font-size:13.5px;font-weight:600;color:var(--info);
-  background:rgba(124,199,255,.08);border:1px solid rgba(124,199,255,.3)}
-.empty{grid-column:1/-1;text-align:center;padding:52px 20px;border-radius:var(--r);border:1px dashed var(--line2);color:var(--muted)}
+/* книги */
+.book{display:flex;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,border-color .3s}
+.book:hover{transform:translateY(-5px);border-color:var(--line2);box-shadow:0 14px 34px rgba(2,4,14,.6)}
+.spine{width:9px;flex:none;background:linear-gradient(180deg,var(--bc),color-mix(in srgb,var(--bc) 40%,#000))}
+.book-body{padding:18px 19px;flex:1;display:flex;flex-direction:column;min-width:0}
+.book h3{font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.32;margin-bottom:6px;overflow-wrap:anywhere}
+.book .author{font-size:13px;color:var(--muted)}
+.book-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
+.year{font-size:11.5px;font-weight:800;color:var(--bc);padding:4px 11px;border-radius:99px;background:color-mix(in srgb,var(--bc) 12%,transparent);border:1px solid color-mix(in srgb,var(--bc) 34%,transparent)}
+.book-actions{display:flex;gap:8px;align-items:center}
+.book-link{font-size:12.5px;font-weight:800;color:var(--amber);text-decoration:none;white-space:nowrap}
+.book-link:hover{text-shadow:0 0 12px rgba(255,180,58,.7)}
+.copy-btn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--muted);display:grid;place-items:center;transition:.2s}
+.copy-btn:hover{color:var(--amber);border-color:var(--amber)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:13px 16px;border-radius:14px;margin-bottom:16px;font-size:13px;font-weight:600;color:var(--info);background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.3)}
+.note.warn{color:var(--warn);background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.32)}
+.note code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:rgba(0,0,0,.3);padding:2px 6px;border-radius:6px}
+.empty{grid-column:1/-1;text-align:center;padding:48px 20px;border-radius:var(--r);border:1px dashed var(--line2);color:var(--muted)}
 .empty b{display:block;font-size:16px;color:var(--text);margin-bottom:6px}
-.empty button{margin-top:14px;padding:9px 18px;border-radius:11px;border:1px solid var(--cyan);background:transparent;color:var(--cyan);font-weight:700;font-size:13.5px;transition:.2s}
-.empty button:hover{background:rgba(56,225,255,.12)}
+.empty .btn{margin-top:14px}
 
-/* ---------- источники ---------- */
+/* источники */
 .src-panel{border-radius:var(--r);border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(10px);overflow:hidden}
-.src-row{display:flex;align-items:center;gap:15px;padding:17px 22px;border-bottom:1px solid var(--line);transition:.2s}
-.src-row:hover{background:rgba(139,92,246,.06)}
+.src-row{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);transition:.2s}
+.src-row:hover{background:rgba(96,165,250,.06)}
 .src-row:last-child{border-bottom:none}
 .src-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
-.src-row .name{font-weight:700;font-size:15px}
-.src-row .url{font-size:12.5px;color:var(--faint)}
+.src-row .name{font-weight:700;font-size:14.5px}
+.src-row .url{font-size:12px;color:var(--faint);overflow-wrap:anywhere}
 .src-row .badge{margin-left:auto}
-.src-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.src-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px;align-items:center}
 
-/* ---------- демо-баннер, тосты, футер ---------- */
-.demo-banner{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);z-index:60;max-width:min(620px,92vw);
-  display:flex;align-items:center;gap:14px;padding:15px 20px;border-radius:16px;font-size:13.5px;font-weight:600;color:#ffe3ae;
-  background:rgba(40,28,8,.92);border:1px solid rgba(255,194,75,.45);backdrop-filter:blur(12px);box-shadow:0 12px 40px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.demo-banner.show{transform:translateX(-50%) translateY(0)}
-.demo-banner button{flex:none;padding:8px 16px;border-radius:10px;border:none;font-weight:800;font-size:13px;color:#241a04;background:var(--amber);transition:.2s}
-.demo-banner button:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(255,194,75,.5)}
-#toasts{position:fixed;right:20px;top:calc(var(--nav-h) + 14px);z-index:70;display:flex;flex-direction:column;gap:10px}
-.toast{padding:13px 18px;border-radius:14px;font-size:13.5px;font-weight:700;max-width:320px;opacity:0;transform:translateX(30px);transition:.4s cubic-bezier(.2,.7,.2,1);
-  background:rgba(13,19,48,.95);border:1px solid var(--line2);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+/* drawer */
+.backdrop{position:fixed;inset:0;z-index:60;background:var(--scrim);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}
+.backdrop.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,100vw);z-index:61;background:linear-gradient(160deg,#111a44,#0a0f2a);border-left:1px solid var(--line2);
+  transform:translateX(102%);transition:transform .38s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.55)}
+.drawer.show{transform:none}
+.drawer-head{display:flex;align-items:center;gap:12px;padding:20px 22px;border-bottom:1px solid var(--line)}
+.drawer-head h3{font-size:17px;font-weight:800;flex:1;line-height:1.3}
+.drawer-body{padding:22px;overflow-y:auto;flex:1;scrollbar-color:var(--violet) transparent;scrollbar-width:thin}
+.drawer-body::-webkit-scrollbar{width:9px}
+.drawer-body::-webkit-scrollbar-track{background:rgba(255,255,255,.03)}
+.drawer-body::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--violet),var(--cyan));border-radius:8px;border:2px solid #0a0f2a}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.kv span{color:var(--muted)} .kv b{font-weight:700;text-align:right;overflow-wrap:anywhere}
+.drawer-actions{display:flex;gap:9px;flex-wrap:wrap;padding:18px 22px;border-top:1px solid var(--line)}
+.drawer-actions .btn{flex:1;text-align:center;text-decoration:none;display:grid;place-items:center}
+.btn.primary{background:linear-gradient(120deg,var(--cyan),#79ecff);color:#04121c;border-color:transparent}
+.btn.primary:hover{color:#04121c;box-shadow:0 6px 22px rgba(53,224,255,.4)}
+
+/* баннер, тосты, футер */
+.banner{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(150%);z-index:62;max-width:min(640px,92vw);
+  display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;font-size:13px;font-weight:600;color:#ffdca8;
+  background:rgba(44,26,10,.94);border:1px solid rgba(251,191,36,.45);backdrop-filter:blur(12px);box-shadow:0 12px 40px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.banner.show{transform:translateX(-50%) translateY(0)}
+.banner code{font-family:ui-monospace,Consolas,monospace;background:rgba(0,0,0,.35);padding:2px 6px;border-radius:6px}
+.banner button{flex:none;padding:8px 16px;border-radius:10px;border:none;font-weight:800;font-size:13px;color:#241a04;background:var(--warn);transition:.2s}
+.banner button:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(251,191,36,.5)}
+#toasts{position:fixed;right:18px;top:calc(var(--nav-h) + 14px);z-index:70;display:flex;flex-direction:column;gap:10px;max-width:min(340px,88vw)}
+.toast{padding:12px 17px;border-radius:14px;font-size:13px;font-weight:700;opacity:0;transform:translateX(30px);transition:.4s cubic-bezier(.2,.7,.2,1);
+  background:rgba(11,17,44,.96);border:1px solid var(--line2);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .toast.show{opacity:1;transform:none}
-.toast.ok{border-color:rgba(61,220,151,.5);color:var(--ok)}
-.toast.error{border-color:rgba(255,107,129,.5);color:var(--danger)}
-.toast.info{border-color:rgba(124,199,255,.5);color:var(--info)}
-footer{position:relative;z-index:3;text-align:center;padding:30px 20px 40px;color:var(--faint);font-size:13px;border-top:1px solid var(--line)}
+.toast.ok{border-color:rgba(52,211,153,.5);color:var(--ok)}
+.toast.error{border-color:rgba(251,113,133,.5);color:var(--danger)}
+.toast.info{border-color:rgba(96,165,250,.5);color:var(--info)}
+footer{position:relative;z-index:3;text-align:center;padding:28px 20px 40px;color:var(--faint);font-size:12.5px;border-top:1px solid var(--line)}
 footer b{color:var(--muted)}
-.skeleton{position:relative;overflow:hidden;background:rgba(139,156,255,.08);border-radius:12px;color:transparent!important;min-height:1em}
-.skeleton::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(139,156,255,.14),transparent);animation:shim 1.4s infinite}
+.keys{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+kbd{font-family:ui-monospace,Consolas,monospace;font-size:11px;padding:3px 7px;border-radius:6px;border:1px solid var(--line2);background:rgba(10,15,40,.6);color:var(--muted)}
+.sk{position:relative;overflow:hidden;background:rgba(140,158,255,.08);border-radius:12px;color:transparent!important}
+.sk::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(140,158,255,.15),transparent);animation:shim 1.4s infinite}
 @keyframes shim{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.sk-line{height:15px;margin-bottom:10px}
 
-@media (max-width:900px){.hero{grid-template-columns:1fr}}
-@media (max-width:760px){
-  .nav-links{display:none}
+@media (max-width:940px){.hero{grid-template-columns:1fr}}
+@media (max-width:860px){
+  :root{--nav-h:116px}
+  .nav{flex-wrap:wrap;height:var(--nav-h);padding-top:10px;padding-bottom:8px;align-content:center;row-gap:8px}
+  .nav-links{order:3;width:100%;margin-left:0;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;scrollbar-color:var(--violet) transparent}
+  .nav-links::-webkit-scrollbar{height:5px}
+  .nav-links::-webkit-scrollbar-thumb{background:var(--violet);border:none;border-radius:6px}
   .logo small{display:none}
-  .refresh span{display:none}
-  .refresh{padding:10px 12px}
-  .pill{font-size:11.5px;padding:6px 10px}
-  .controls{padding:13px}
-  input[type=range]{width:110px}
+  .refresh span{display:none} .refresh{padding:10px 12px}
+  .drawer{width:100vw;top:auto;height:82vh;border-left:none;border-top:1px solid var(--line2);border-radius:22px 22px 0 0;transform:translateY(102%)}
+  .drawer.show{transform:none}
+  .count-tag{margin-left:0}
+}
+@media (max-width:520px){
+  .hero-left{padding:24px 20px} .weather-card{padding:22px 20px}
+  input[type=range]{width:112px}
+  .pill{font-size:11px;padding:6px 10px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
@@ -239,503 +286,630 @@ footer b{color:var(--muted)}
 </head>
 <body>
 
-<div class="aurora" id="aurora">
-  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
-</div>
+<div class="aurora" id="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
 <canvas id="snow"></canvas>
 <div class="grain"></div>
 
 <header class="nav">
+  <div class="progress" id="progress"></div>
   <div class="logo">
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#38e1ff" stroke-width="1.7" stroke-linecap="round">
+    <svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="#35e0ff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
       <path d="M12 2v20M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5M3.3 7l17.4 10M3.3 7l.8 3.4M3.3 7l3.4-.8M20.7 17l-.8-3.4M20.7 17l-3.4.8M3.3 17L20.7 7M3.3 17l3.4.8M3.3 17l.8-3.4M20.7 7l-3.4-.8M20.7 7l-.8 3.4"/>
     </svg>
-    <div>Дайджест студента<small>Kazan · учебная практика</small></div>
+    <div>Дайджест студента<small>реальные данные · Казань и не только</small></div>
   </div>
-  <nav class="nav-links">
+  <nav class="nav-links" aria-label="Разделы">
     <a href="#hero" data-sec="hero">Погода</a>
     <a href="#places" data-sec="places">Места</a>
     <a href="#books" data-sec="books">Книги</a>
     <a href="#sources" data-sec="sources">Источники</a>
   </nav>
   <div class="nav-right">
-    <div class="pill" id="pill"><span class="dot"></span><span id="pillText">подключение…</span></div>
-    <button class="icon-btn" id="snowBtn" aria-pressed="true" aria-label="Переключить снег" title="Снег вкл/выкл">❄</button>
-    <button class="refresh" id="refreshBtn">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.3M21 3v6h-6"/></svg>
+    <div class="pill loading" id="pill"><span class="dot"></span><span id="pillText">подключение…</span></div>
+    <button class="icon-btn" id="snowBtn" aria-pressed="true" aria-label="Снег на фоне" title="Снег вкл/выкл">❄</button>
+    <button class="refresh" id="refreshBtn" aria-label="Обновить данные">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.3M21 3v6h-6"/></svg>
       <span>Обновить</span>
     </button>
   </div>
 </header>
 
 <main>
-  <!-- ПОГОДА / HERO -->
   <section id="hero" class="reveal">
     <div class="hero">
-      <div class="hero-left">
-        <div class="kicker">Твой день в Казани</div>
+      <div class="panel hero-left">
+        <div class="kicker">Твой день</div>
         <h1 class="greet" id="greet">Добрый день, <em>студент</em></h1>
         <div class="date-line" id="dateLine">—</div>
-        <div class="hero-stats">
-          <div class="stat"><b id="statPlaces">—</b><span>мест рядом с вузом</span></div>
-          <div class="stat violet"><b id="statBooks">—</b><span>книг в подборке</span></div>
-          <div class="stat amber"><b>10 мин</b><span>TTL кэша данных</span></div>
-        </div>
-      </div>
-      <div class="weather-card" id="weatherCard">
-        <div class="w-top">
-          <div>
-            <div class="w-label">Погода · Казань</div>
-            <div class="temp" id="tempVal" data-v="0">—</div>
-            <div class="w-desc" id="wDesc">загрузка…</div>
+
+        <div class="city-box">
+          <div class="field" id="cityField">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            <input id="cityInput" type="text" placeholder="Город: Казань, Москва, Пермь…" aria-label="Название города" autocomplete="off">
           </div>
-          <div class="w-icon" id="wIcon"></div>
+          <button class="btn" id="cityBtn">Показать</button>
+          <button class="btn geo" id="geoBtn">📍 Геолокация</button>
         </div>
-        <div class="dress" id="dress">—</div>
-        <div class="w-meta">
-          <span class="chip-meta" id="wWind">ветер —</span>
-          <span class="chip-meta" id="wTime">обновлено —</span>
-          <span class="badge ok" id="wBadge">—</span>
+        <div class="city-note" id="cityNote">Город не выбран — используется Казань</div>
+        <div class="recent" id="recent" hidden></div>
+
+        <div class="hero-stats">
+          <div class="stat"><b id="statPlaces">—</b><span>мест рядом</span></div>
+          <div class="stat violet"><b id="statBooks">—</b><span>книг найдено</span></div>
+          <div class="stat amber"><b id="statCache">—</b><span>до обновления кэша</span></div>
         </div>
       </div>
+
+      <div class="panel weather-card" id="weatherCard"></div>
     </div>
   </section>
 
-  <!-- МЕСТА -->
   <section id="places" class="reveal">
     <div class="kicker">OSM · Overpass API</div>
-    <h2>Места рядом с вузом</h2>
-    <p class="section-sub">Библиотеки, кафе и фастфуд в радиусе от КФУ (Кремлёвская, 18). Фильтры работают мгновенно, на клиенте.</p>
+    <h2>Места рядом</h2>
+    <p class="section-sub" id="placesSub">Библиотеки, кафе и фастфуд вокруг выбранной точки. Расстояния считаются от центра города.</p>
     <div class="controls">
       <div class="chips" id="chips"></div>
-      <div class="search">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="placeSearch" type="text" placeholder="Поиск места…" aria-label="Поиск места">
+      <div class="field" style="min-width:170px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="placeSearch" type="text" placeholder="Поиск места…  ( / )" aria-label="Поиск места">
       </div>
       <select id="placeSort" aria-label="Сортировка мест">
         <option value="distance">Сначала ближайшие</option>
         <option value="name">По названию</option>
       </select>
-      <div class="radius-box">
+      <div class="range-box">
         <span>Радиус</span>
-        <input type="range" id="radius" min="100" max="1500" step="50" value="1500" aria-label="Радиус поиска в метрах">
+        <input type="range" id="radius" min="100" max="2000" step="50" value="1500" aria-label="Радиус показа, метры">
         <output id="radiusVal">1.5 км</output>
       </div>
+      <span class="count-tag" id="placesCount"></span>
     </div>
     <div class="grid" id="placesGrid"></div>
   </section>
 
-  <!-- КНИГИ -->
   <section id="books" class="reveal">
-    <div class="kicker">ЭБС «Лань» · открытые метаданные</div>
+    <div class="kicker">ЭБС «Лань» · живой поиск по каталогу</div>
     <h2>Книги по дисциплинам</h2>
-    <p class="section-sub">Подборка из каталога электронной библиотеки. Только общедоступные метаданные — без полных текстов.</p>
-    <div class="mock-note" id="booksMockNote" hidden>
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
-      Показаны демо-данные каталога: источник «Лань» недоступен или селекторы парсера ещё не настроены (День 5 практики).
-    </div>
+    <p class="section-sub">Поисковый запрос уходит в реальный каталог e.lanbook.com. Каждая карточка ведёт на страницу конкретной книги.</p>
+    <div class="note" id="booksNote" hidden></div>
     <div class="controls">
-      <div class="search">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="bookSearch" type="text" placeholder="Поиск по названию или автору…" aria-label="Поиск книги">
+      <div class="field">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="bookSearch" type="text" placeholder="Запрос в каталог: Python, базы данных, сети…" aria-label="Поисковый запрос в каталог Лань">
       </div>
       <select id="bookSort" aria-label="Сортировка книг">
         <option value="year">Сначала новые</option>
         <option value="title">По названию</option>
       </select>
+      <span class="count-tag" id="booksCount"></span>
     </div>
     <div class="grid" id="booksGrid"></div>
   </section>
 
-  <!-- ИСТОЧНИКИ -->
   <section id="sources" class="reveal">
     <div class="kicker">Прозрачность данных</div>
     <h2>Состояние источников</h2>
-    <p class="section-sub">Каждый источник помечается статусом: актуально, из кэша, демо-данные или недоступен.</p>
+    <p class="section-sub">Никаких подставных данных: источник либо отвечает, либо честно помечается как недоступный.</p>
     <div class="src-panel" id="srcRows"></div>
     <div class="src-meta">
       <span class="chip-meta" id="genAt">сформировано —</span>
-      <span class="chip-meta">кэш 10 мин · retry ×3 · fallback stale/mock</span>
+      <span class="chip-meta" id="cacheInfo">кэш 10 мин</span>
+      <button class="btn" id="exportBtn">⭳ Экспорт JSON</button>
     </div>
   </section>
 </main>
 
 <footer>
-  <b>Дайджест студента</b> · учебная практика ПМ02 · кейс хакатона MAX × Kazan Digital Week 2026, Казань<br>
-  FastAPI + httpx + BeautifulSoup · фронтенд: vanilla JS, без зависимостей
+  <b>Дайджест студента</b> · учебная практика ПМ02 · кейс хакатона MAX × Kazan Digital Week 2026<br>
+  FastAPI + httpx + BeautifulSoup · Open-Meteo · OSM Overpass · ЭБС «Лань»
+  <div class="keys"><kbd>/</kbd><kbd>поиск места</kbd><kbd>Ctrl</kbd>+<kbd>K</kbd><kbd>город</kbd><kbd>Esc</kbd><kbd>закрыть</kbd></div>
 </footer>
 
-<div class="demo-banner" id="demoBanner">
-  <span>⚠️ Демо-режим: backend недоступен. Запусти <b>uvicorn app.main:app</b> и попробуй снова.</span>
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+  <div class="drawer-head">
+    <h3 id="drawerTitle">Место</h3>
+    <button class="icon-btn" id="drawerClose" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-actions" id="drawerActions"></div>
+</aside>
+
+<div class="banner" id="banner">
+  <span>⚠️ Backend недоступен. Запусти <code>uvicorn app.main:app --reload</code> и нажми «Повторить».</span>
   <button id="retryBtn">Повторить</button>
 </div>
-<div id="toasts"></div>
+<div id="toasts" aria-live="polite"></div>
 
 <script>
 'use strict';
-/* ================= конфиг и состояние ================= */
-const API = '/api/digest';
-const API_ABS = 'http://127.0.0.1:8000/api/digest';
-const UNI = { lat: 55.7963, lon: 49.1088 };            // КФУ, Кремлёвская 18
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const API='/api/digest', API_ABS='http://127.0.0.1:8000/api/digest';
+const FETCH_RADIUS=2000, TTL=600;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'#';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const STATUS = {
-  ok:    { t: 'Актуально',    c: 'ok' },
-  stale: { t: 'Из кэша',      c: 'warn' },
-  mock:  { t: 'Демо-данные',  c: 'info' },
-  error: { t: 'Недоступен',   c: 'danger' }
+const STATUS={ok:{t:'Актуально',c:'ok'},stale:{t:'Из кэша',c:'warn'},error:{t:'Недоступен',c:'danger'}};
+const CATS={
+  'библиотека':{color:'var(--cyan)',icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>'},
+  'кафе':{color:'var(--magenta)',icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M17 8h1a3 3 0 0 1 0 6h-1M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8z"/><path d="M7 2v2M11 2v2M15 2v2"/></svg>'},
+  'фастфуд':{color:'var(--amber)',icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10a8 8 0 0 1 16 0H4z"/><path d="M3 14h18M5 14v3a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-3"/></svg>'},
+  'место':{color:'var(--violet)',icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>'}
 };
-const CATS = {
-  'библиотека': { color: 'var(--cyan)',    icon: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>' },
-  'кафе':       { color: 'var(--magenta)', icon: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M17 8h1a3 3 0 0 1 0 6h-1M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8z"/><path d="M7 2v2M11 2v2M15 2v2"/></svg>' },
-  'фастфуд':    { color: 'var(--amber)',   icon: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 10a8 8 0 0 1 16 0H4z"/><path d="M3 14h18M5 14v3a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-3"/></svg>' },
-  'место':      { color: 'var(--violet)',  icon: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>' }
+const SPINES=['var(--amber)','var(--cyan)','var(--magenta)','var(--violet)','var(--ok)','var(--info)'];
+
+/* ---------- сохраняемое состояние ---------- */
+const saved=(()=>{try{return JSON.parse(localStorage.getItem('sd-view')||'{}')}catch{return{}}})();
+const state={
+  data:null,loading:false,offline:false,first:true,
+  city:saved.city||'',coords:saved.coords||null,q:saved.q||'программирование',
+  filters:Object.assign({cat:'all',q:'',sort:'distance',radius:1500},saved.filters||{}),
+  bookSort:saved.bookSort||'year',recent:Array.isArray(saved.recent)?saved.recent:[],
+  prevTemp:0,drawerPlace:null
 };
-const SPINES = ['var(--amber)','var(--cyan)','var(--magenta)','var(--violet)','var(--ok)','var(--info)'];
-
-const state = {
-  data: null, demo: false, loading: false,
-  filters: { cat: 'all', q: '', sort: 'distance', radius: 1500 },
-  books: { q: '', sort: 'year' }
-};
-
-/* демо-данные: believable seed на случай, если backend не запущен */
-const DEMO = {
-  generated_at: new Date().toISOString().slice(0, 19),
-  weather: { temperature: -8.2, wind_speed: 11.3, description: 'небольшой снег', time: new Date().toISOString().slice(0, 16) },
-  places: [
-    { name: 'Научная библиотека КФУ', category: 'библиотека', lat: 55.7909, lon: 49.1197, address: 'Кремлёвская, 18' },
-    { name: 'Кафе «Сказка»', category: 'кафе', lat: 55.7921, lon: 49.1123, address: 'Кремлёвская, 20' },
-    { name: 'Кофейня «Академия»', category: 'кафе', lat: 55.7990, lon: 49.1051, address: 'Университетская, 7' },
-    { name: 'Столовая №1 КФУ', category: 'фастфуд', lat: 55.7975, lon: 49.1102, address: 'Кремлёвская, 18' },
-    { name: 'Бургерная «Казань»', category: 'фастфуд', lat: 55.8012, lon: 49.1140, address: 'Профсоюзная, 12' }
-  ],
-  books: [
-    { title: 'Основы программирования на Python', author: 'Иванов И.И.', year: '2023', url: 'https://e.lanbook.com/book/1001' },
-    { title: 'Базы данных: проектирование и реализация', author: 'Петров П.П.', year: '2022', url: 'https://e.lanbook.com/book/1002' },
-    { title: 'Компьютерные сети', author: 'Сидоров С.С.', year: '2021', url: 'https://e.lanbook.com/book/1003' }
-  ],
-  sources: { weather: 'mock', places: 'mock', books: 'mock' }
-};
-
-/* ================= утилиты ================= */
-function distKm(lat1, lon1, lat2, lon2) {
-  const R = 6371, dLa = (lat2 - lat1) * Math.PI / 180, dLo = (lon2 - lon1) * Math.PI / 180;
-  const h = Math.sin(dLa / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLo / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
-const fmtDist = km => km < 1 ? Math.round(km * 1000) + ' м' : km.toFixed(1) + ' км';
-const fmtDT = iso => iso ? String(iso).replace('T', ' ').slice(0, 16) : '—';
-const hash = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-
-function toast(msg, type = 'info') {
-  const t = document.createElement('div');
-  t.className = 'toast ' + type; t.textContent = msg;
-  $('toasts').append(t);
-  requestAnimationFrame(() => t.classList.add('show'));
-  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 450); }, 4200);
+function persist(){
+  try{localStorage.setItem('sd-view',JSON.stringify({city:state.city,coords:state.coords,q:state.q,
+    filters:state.filters,bookSort:state.bookSort,recent:state.recent}));}catch{}
 }
 
-/* ================= снег (canvas, один rAF) ================= */
-const canvas = $('snow'), ctx = canvas.getContext('2d');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let flakes = [], W = 0, H = 0, last = 0;
-let snowOn = localStorage.getItem('sd-snow') !== '0' && !reduced;
-function seedSnow() {
-  const n = Math.min(160, Math.round(W * H / 15000));
-  flakes = Array.from({ length: n }, () => ({
-    x: Math.random() * W, y: Math.random() * H,
-    r: .8 + Math.random() * 2.1, s: .35 + Math.random() * .95,
-    ph: Math.random() * 6.28, sw: .25 + Math.random() * .8, o: .3 + Math.random() * .55
-  }));
+/* ---------- утилиты ---------- */
+function distKm(a,b,c,d){const R=6371,dLa=(c-a)*Math.PI/180,dLo=(d-b)*Math.PI/180;
+  const h=Math.sin(dLa/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));}
+const fmtDist=km=>km<1?Math.round(km*1000)+' м':km.toFixed(1)+' км';
+const fmtDT=iso=>iso?String(iso).replace('T',' ').slice(0,16):'—';
+const hash=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+function toast(msg,type='info'){
+  const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;
+  $('toasts').append(t);requestAnimationFrame(()=>t.classList.add('show'));
+  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),450);},4600);
 }
-function resizeSnow() {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  W = innerWidth; H = innerHeight;
-  canvas.width = W * dpr; canvas.height = H * dpr;
-  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  seedSnow();
+async function copy(text,label){
+  try{
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}
+    else{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();}
+    toast(label+' скопировано','ok');
+  }catch{toast('Не удалось скопировать','error');}
 }
-function snowLoop(t) {
+
+/* ---------- снег ---------- */
+const canvas=$('snow'),ctx=canvas.getContext('2d');
+let flakes=[],W=0,H=0,lastT=0,snowOn=localStorage.getItem('sd-snow')!=='0'&&!reduced;
+function seedSnow(){const n=Math.min(170,Math.round(W*H/15000));
+  flakes=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.1,
+    s:.35+Math.random()*.95,ph:Math.random()*6.28,sw:.25+Math.random()*.8,o:.3+Math.random()*.55}));}
+function resizeSnow(){const dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+  canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);seedSnow();}
+function snowLoop(t){
   requestAnimationFrame(snowLoop);
-  if (!snowOn || document.hidden) { last = t; return; }
-  const dt = Math.min((t - last) / 16.7, 3); last = t;
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#ffffff';
-  for (const f of flakes) {
-    f.y += f.s * dt; f.ph += .009 * dt; f.x += Math.sin(f.ph) * f.sw * dt * .45;
-    if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
-    if (f.x > W + 4) f.x = -4; else if (f.x < -4) f.x = W + 4;
-    ctx.globalAlpha = f.o;
-    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+  if(!snowOn||document.hidden){lastT=t;return;}
+  const dt=Math.min((t-lastT)/16.7,3);lastT=t;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';
+  for(const f of flakes){
+    f.y+=f.s*dt;f.ph+=.009*dt;f.x+=Math.sin(f.ph)*f.sw*dt*.45;
+    if(f.y>H+4){f.y=-4;f.x=Math.random()*W;}
+    if(f.x>W+4)f.x=-4;else if(f.x<-4)f.x=W+4;
+    ctx.globalAlpha=f.o;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();
   }
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha=1;
 }
-function setSnow(on) {
-  snowOn = on;
-  localStorage.setItem('sd-snow', on ? '1' : '0');
-  $('snowBtn').setAttribute('aria-pressed', String(on));
-  if (!on) ctx.clearRect(0, 0, W, H);
-}
-$('snowBtn').addEventListener('click', () => setSnow(!snowOn));
-addEventListener('resize', resizeSnow);
-resizeSnow(); setSnow(snowOn); requestAnimationFrame(snowLoop);
+function setSnow(on){snowOn=on;localStorage.setItem('sd-snow',on?'1':'0');
+  $('snowBtn').setAttribute('aria-pressed',String(on));if(!on)ctx.clearRect(0,0,W,H);}
+$('snowBtn').addEventListener('click',()=>setSnow(!snowOn));
+addEventListener('resize',resizeSnow);
+resizeSnow();setSnow(snowOn);requestAnimationFrame(snowLoop);
 
-/* лёгкий параллакс авроры за курсором */
-if (!reduced) {
-  let px = 0, py = 0, raf = null;
-  addEventListener('pointermove', e => {
-    px = (e.clientX / innerWidth - .5) * 18; py = (e.clientY / innerHeight - .5) * 12;
-    if (!raf) raf = requestAnimationFrame(() => {
-      $('aurora').style.transform = `translate(${px}px,${py}px)`; raf = null;
-    });
-  });
+/* ---------- параллакс, прогресс, reveal ---------- */
+if(!reduced){
+  let px=0,py=0,raf=null;
+  addEventListener('pointermove',e=>{
+    px=(e.clientX/innerWidth-.5)*18;py=(e.clientY/innerHeight-.5)*12;
+    if(!raf)raf=requestAnimationFrame(()=>{$('aurora').style.transform=`translate(${px}px,${py}px)`;raf=null;});
+  },{passive:true});
 }
+addEventListener('scroll',()=>{
+  const h=document.documentElement.scrollHeight-innerHeight;
+  $('progress').style.width=(h>0?Math.min(100,scrollY/h*100):0)+'%';
+},{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const navIO=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting)document.querySelectorAll('.nav-links a').forEach(a=>a.classList.toggle('active',a.dataset.sec===e.target.id));
+}),{rootMargin:'-42% 0px -54% 0px'});
+['hero','places','books','sources'].forEach(id=>navIO.observe($(id)));
 
-/* ================= загрузка данных ================= */
-async function fetchDigest() {
-  const urls = location.protocol.startsWith('http') ? [API, API_ABS] : [API_ABS, API];
-  let lastErr = null;
-  for (const u of urls) {
-    try {
-      const c = new AbortController();
-      const to = setTimeout(() => c.abort(), 9000);
-      const r = await fetch(u, { signal: c.signal });
-      clearTimeout(to);
-      const j = await r.json().catch(() => null);
-      if (j && j.sources) {
-        if (!r.ok) toast('Все источники недоступны — показаны статусы', 'error');
-        return j;
-      }
-      lastErr = new Error('bad payload');
-    } catch (e) { lastErr = e; }
+/* ---------- API ---------- */
+class HttpError extends Error{constructor(code,msg){super(msg);this.code=code;}}
+function buildUrl(base){
+  const p=new URLSearchParams();
+  if(state.coords){p.set('lat',state.coords.lat.toFixed(5));p.set('lon',state.coords.lon.toFixed(5));}
+  else if(state.city){p.set('city',state.city);}
+  p.set('radius',FETCH_RADIUS);p.set('q',state.q||'программирование');
+  return base+'?'+p.toString();
+}
+async function fetchDigest(){
+  const sameOrigin=location.protocol.startsWith('http');
+  const urls=sameOrigin?[buildUrl(API),buildUrl(API_ABS)]:[buildUrl(API_ABS),buildUrl(API)];
+  let lastErr=null;
+  for(const u of urls){
+    try{
+      const c=new AbortController(),to=setTimeout(()=>c.abort(),28000);
+      const r=await fetch(u,{signal:c.signal});clearTimeout(to);
+      const j=await r.json().catch(()=>null);
+      if(r.status===404||r.status===422)throw new HttpError(r.status,(j&&j.detail)||'Город не найден');
+      if(j&&j.sources&&j.location)return j;
+      lastErr=new Error('некорректный ответ');
+    }catch(e){if(e instanceof HttpError)throw e;lastErr=e;}
   }
-  throw lastErr;
+  throw lastErr||new Error('нет соединения');
 }
-async function load(manual = false) {
-  if (state.loading) return;
-  state.loading = true;
-  const btn = $('refreshBtn');
-  btn.classList.add('spin'); btn.disabled = true;
-  try {
-    state.data = await fetchDigest();
-    state.demo = false;
-    $('demoBanner').classList.remove('show');
-    renderAll();
-    if (manual) toast('Данные обновлены', 'ok');
-  } catch (e) {
-    if (state.data && !state.demo) {
-      toast('Не удалось обновить — показаны последние данные', 'error');
-    } else {
-      state.data = DEMO; state.demo = true;
-      $('demoBanner').classList.add('show');
-      renderAll();
-      if (manual) toast('Backend недоступен — демо-режим', 'error');
+function setPill(){
+  const p=$('pill');
+  if(state.loading){p.className='pill loading';$('pillText').textContent='загрузка…';return;}
+  p.className='pill '+(state.offline?'offline':'online');
+  $('pillText').textContent=state.offline?'backend offline':'backend online';
+}
+async function load(manual=false){
+  if(state.loading)return;
+  state.loading=true;setPill();
+  const btn=$('refreshBtn');btn.classList.add('spin');btn.disabled=true;
+  if(state.first)renderSkeletons();
+  try{
+    const d=await fetchDigest();
+    state.data=d;state.offline=false;state.first=false;
+    $('banner').classList.remove('show');
+    if(d.location&&d.location.name&&state.city)pushRecent(d.location.name);
+    renderAll();persist();
+    if(manual)toast('Данные обновлены','ok');
+    if(d.sources.books==='error')toast('Каталог Лани не вернул книг — проверь URL поиска','error');
+  }catch(e){
+    if(e instanceof HttpError){
+      toast(e.message,'error');
+      const f=$('cityField');f.classList.add('shake');setTimeout(()=>f.classList.remove('shake'),420);
+      if(state.first){state.first=false;state.offline=true;renderAll();}
+    }else if(state.data){
+      toast('Не удалось обновить — показаны последние данные','error');
+    }else{
+      state.offline=true;state.first=false;state.data=null;
+      $('banner').classList.add('show');renderAll();
+      if(manual)toast('Backend недоступен','error');
     }
-  } finally {
-    state.loading = false;
-    btn.classList.remove('spin'); btn.disabled = false;
-    updatePill();
+  }finally{
+    state.loading=false;btn.classList.remove('spin');btn.disabled=false;setPill();
   }
 }
-function updatePill() {
-  const p = $('pill');
-  p.className = 'pill ' + (state.demo ? 'demo' : 'online');
-  $('pillText').textContent = state.demo ? 'демо-режим' : 'backend online';
-}
-$('refreshBtn').addEventListener('click', () => load(true));
-$('retryBtn').addEventListener('click', () => load(true));
+$('refreshBtn').addEventListener('click',()=>load(true));
+$('retryBtn').addEventListener('click',()=>load(true));
 
-/* ================= рендер: приветствие ================= */
-function renderHero() {
-  const h = new Date().getHours();
-  const g = h < 6 ? 'Доброй ночи' : h < 12 ? 'Доброе утро' : h < 18 ? 'Добрый день' : 'Добрый вечер';
-  $('greet').innerHTML = `${g}, <em>студент</em>`;
-  $('dateLine').textContent = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
-  $('statPlaces').textContent = state.data.places.length;
-  $('statBooks').textContent = state.data.books.length;
+/* ---------- город ---------- */
+function pushRecent(name){
+  state.recent=[name,...state.recent.filter(c=>c.toLowerCase()!==name.toLowerCase())].slice(0,5);
+  renderRecent();
 }
-
-/* ================= рендер: погода ================= */
-function weatherIcon(desc) {
-  const d = (desc || '').toLowerCase();
-  const wrap = inner => `<svg viewBox="0 0 100 100" width="86" height="86" fill="none" stroke-linecap="round">${inner}</svg>`;
-  if (d.includes('гроз')) return wrap('<path d="M50 12 30 52h16l-6 36 30-46H52l8-30z" fill="#ffc24b" stroke="#ffc24b" stroke-width="2" class="bob"/>');
-  if (d.includes('снег') || d.includes('снегопад') || d.includes('измороз')) return wrap('<g class="spin-slow" stroke="#9fdcff" stroke-width="3"><path d="M50 15v70M50 15l-8 8M50 15l8 8M50 85l-8-8M50 85l8-8M20 32.5l60 35M20 32.5l2 11M20 32.5l11-2M80 67.5l-2-11M80 67.5l-11 2M20 67.5l60-35M20 67.5l11 2M20 67.5l2-11M80 32.5l-11-2M80 32.5l-2 11"/></g>');
-  if (d.includes('дожд') || d.includes('ливен') || d.includes('морос')) return wrap('<path d="M30 45a18 18 0 1 1 8-34 22 22 0 0 1 40 8 15 15 0 0 1-4 29H30z" stroke="#9aa5d6" stroke-width="3" fill="rgba(154,165,214,.12)"/><g stroke="#38e1ff" stroke-width="3.4"><path class="drop" d="M36 62v8"/><path class="drop" d="M50 62v8"/><path class="drop" d="M64 62v8"/></g>');
-  if (d.includes('туман') || d.includes('пасмур') || d.includes('облач')) return wrap('<path d="M30 50a18 18 0 1 1 8-34 22 22 0 0 1 40 8 15 15 0 0 1-4 29H30z" stroke="#9aa5d6" stroke-width="3" fill="rgba(154,165,214,.12)" class="bob"/><g stroke="#6b76ab" stroke-width="3"><path d="M28 72h44M36 82h28"/></g>');
-  if (d.includes('ясно') || d.includes('преимуш')) return wrap('<g class="spin-slow" stroke="#ffc24b" stroke-width="3.4"><circle cx="50" cy="50" r="17" fill="rgba(255,194,75,.18)"/><path d="M50 18v9M50 73v9M18 50h9M73 50h9M27 27l6.5 6.5M66.5 66.5 73 73M27 73l6.5-6.5M66.5 33.5 73 27"/></g>');
-  return wrap('<circle cx="50" cy="50" r="26" stroke="#7cc7ff" stroke-width="3" fill="rgba(124,199,255,.12)" class="bob"/><path d="M50 38v14l9 6" stroke="#7cc7ff" stroke-width="3.4"/>');
-}
-function dressHint(t) {
-  if (t <= -10) return '🧥 Пуховик, шапка и шарф — сегодня настоящий мороз.';
-  if (t <= 0)  return '🧣 Тёплая куртка и шапка: около нуля, не замерзай по дороге на пары.';
-  if (t <= 10) return '🧥 Куртка или пальто — прохладно, но терпимо.';
-  if (t <= 20) return '👕 Лёгкая куртка или худи — отличная погода.';
-  return '😎 Футболка — тепло! Не забудь воду.';
-}
-function countUp(el, to, dur = 900) {
-  const from = parseFloat(el.dataset.v || '0'), t0 = performance.now();
-  (function step(t) {
-    const p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
-    const v = from + (to - from) * e;
-    el.textContent = (v > 0 ? '+' : '') + v.toFixed(1) + '°';
-    if (p < 1) requestAnimationFrame(step); else el.dataset.v = to;
-  })(t0);
-}
-function renderWeather() {
-  const w = state.data.weather, card = $('weatherCard');
-  const st = STATUS[state.data.sources.weather] || STATUS.error;
-  if (!w) {
-    card.innerHTML = '<div class="w-error"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ff6b81" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/></svg><b>Источник погоды недоступен</b><span>Open-Meteo не ответил. Данные появятся при следующем обновлении.</span></div>';
-    return;
-  }
-  if (!card.querySelector('#tempVal')) location.reload === undefined; // no-op guard
-  if (!card.querySelector('#tempVal')) { renderWeatherRestore(); }
-  $('wIcon').innerHTML = weatherIcon(w.description);
-  countUp($('tempVal'), w.temperature);
-  $('wDesc').textContent = w.description[0].toUpperCase() + w.description.slice(1);
-  $('dress').textContent = dressHint(w.temperature);
-  $('wWind').textContent = 'ветер ' + w.wind_speed + ' км/ч';
-  $('wTime').textContent = 'обновлено ' + fmtDT(w.time);
-  const b = $('wBadge');
-  b.className = 'badge ' + st.c; b.textContent = st.t;
-}
-function renderWeatherRestore() {
-  $('weatherCard').innerHTML = `
-    <div class="w-top"><div>
-      <div class="w-label">Погода · Казань</div>
-      <div class="temp" id="tempVal" data-v="0">—</div>
-      <div class="w-desc" id="wDesc">—</div>
-    </div><div class="w-icon" id="wIcon"></div></div>
-    <div class="dress" id="dress">—</div>
-    <div class="w-meta">
-      <span class="chip-meta" id="wWind">ветер —</span>
-      <span class="chip-meta" id="wTime">обновлено —</span>
-      <span class="badge ok" id="wBadge">—</span>
-    </div>`;
-}
-
-/* ================= рендер: места ================= */
-function renderChips() {
-  const counts = { all: state.data.places.length };
-  for (const p of state.data.places) counts[p.category] = (counts[p.category] || 0) + 1;
-  const defs = [['all', 'Все'], ['библиотека', 'Библиотеки'], ['кафе', 'Кафе'], ['фастфуд', 'Фастфуд']];
-  $('chips').innerHTML = defs.map(([k, label]) =>
-    `<button class="chip ${state.filters.cat === k ? 'active' : ''}" data-cat="${k}">${label}<span class="n">${counts[k] || 0}</span></button>`).join('');
-  $('chips').querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
-    state.filters.cat = c.dataset.cat; renderChips(); renderPlaces();
+function renderRecent(){
+  const box=$('recent');
+  if(!state.recent.length){box.hidden=true;box.innerHTML='';return;}
+  box.hidden=false;
+  box.innerHTML='<span class="recent-lbl">Недавние:</span>'+
+    state.recent.map(c=>`<button class="mini" data-city="${esc(c)}">${esc(c)}</button>`).join('')+
+    '<button class="mini clear" id="clearRecent">очистить</button>';
+  box.querySelectorAll('[data-city]').forEach(b=>b.addEventListener('click',()=>{
+    state.city=b.dataset.city;state.coords=null;$('cityInput').value=b.dataset.city;persist();load(true);
   }));
+  $('clearRecent').addEventListener('click',()=>{state.recent=[];persist();renderRecent();toast('История городов очищена','info');});
 }
-function renderPlaces() {
-  const f = state.filters;
-  let list = state.data.places.map(p => ({ ...p, km: distKm(UNI.lat, UNI.lon, p.lat, p.lon) }));
-  if (f.cat !== 'all') list = list.filter(p => p.category === f.cat);
-  if (f.q) list = list.filter(p => (p.name + ' ' + (p.address || '')).toLowerCase().includes(f.q));
-  list = list.filter(p => p.km * 1000 <= f.radius);
-  list.sort(f.sort === 'name' ? (a, b) => a.name.localeCompare(b.name, 'ru') : (a, b) => a.km - b.km);
-
-  const grid = $('placesGrid');
-  if (!state.data.places.length) {
-    grid.innerHTML = '<div class="empty"><b>Источник мест недоступен</b>Overpass API не ответил — попробуй обновить данные позже.</div>';
-    return;
-  }
-  if (!list.length) {
-    grid.innerHTML = '<div class="empty"><b>Ничего не найдено</b>Попробуй увеличить радиус или сбросить фильтры.<br><button id="resetFilters">Сбросить фильтры</button></div>';
-    $('resetFilters').addEventListener('click', () => {
-      state.filters = { cat: 'all', q: '', sort: 'distance', radius: 1500 };
-      $('placeSearch').value = ''; $('placeSort').value = 'distance';
-      $('radius').value = 1500; $('radiusVal').textContent = '1.5 км';
-      renderChips(); renderPlaces();
-    });
-    return;
-  }
-  grid.innerHTML = list.map(p => {
-    const c = CATS[p.category] || CATS['место'];
-    const osm = `https://www.openstreetmap.org/?mlat=${p.lat.toFixed(5)}&mlon=${p.lon.toFixed(5)}#map=17/${p.lat.toFixed(5)}/${p.lon.toFixed(5)}`;
-    return `<article class="place" style="--pc:${c.color}">
-      <div class="place-head"><div class="place-ico">${c.icon}</div>
-        <div><h3>${esc(p.name)}</h3><div class="cat">${esc(p.category)}</div></div></div>
-      <div class="addr">${p.address ? esc(p.address) : 'адрес не указан'}</div>
-      <div class="place-foot"><span class="dist">${fmtDist(p.km)}</span>
-        <a class="map-link" href="${osm}" target="_blank" rel="noopener">На карте ↗</a></div>
-    </article>`;
-  }).join('');
+function applyCity(){
+  const v=$('cityInput').value.trim();
+  if(!v){toast('Введите название города','error');return;}
+  state.city=v;state.coords=null;persist();load(true);
 }
-$('placeSearch').addEventListener('input', e => { state.filters.q = e.target.value.trim().toLowerCase(); renderPlaces(); });
-$('placeSort').addEventListener('change', e => { state.filters.sort = e.target.value; renderPlaces(); });
-$('radius').addEventListener('input', e => {
-  state.filters.radius = +e.target.value;
-  $('radiusVal').textContent = (+e.target.value / 1000).toFixed(1) + ' км';
-  renderPlaces();
+$('cityBtn').addEventListener('click',applyCity);
+$('cityInput').addEventListener('keydown',e=>{if(e.key==='Enter')applyCity();});
+$('geoBtn').addEventListener('click',()=>{
+  if(!navigator.geolocation){toast('Браузер не поддерживает геолокацию','error');return;}
+  if(!window.isSecureContext){toast('Геолокация работает только на https или localhost','error');return;}
+  const b=$('geoBtn');b.disabled=true;b.textContent='📍 Определяем…';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    state.coords={lat:pos.coords.latitude,lon:pos.coords.longitude};
+    state.city='';$('cityInput').value='';persist();
+    b.disabled=false;b.textContent='📍 Геолокация';
+    toast('Местоположение определено','ok');load(true);
+  },err=>{
+    b.disabled=false;b.textContent='📍 Геолокация';
+    const m=err.code===1?'доступ запрещён — разреши геолокацию в браузере':err.code===2?'позиция недоступна':'истекло время ожидания';
+    toast('Геолокация: '+m,'error');
+  },{timeout:10000,maximumAge:300000});
 });
 
-/* ================= рендер: книги ================= */
-function renderBooks() {
-  const { q, sort } = state.books;
-  let list = [...state.data.books];
-  if (q) list = list.filter(b => (b.title + ' ' + b.author).toLowerCase().includes(q));
-  list.sort(sort === 'title' ? (a, b) => a.title.localeCompare(b.title, 'ru') : (a, b) => (b.year || '').localeCompare(a.year || ''));
-  $('booksMockNote').hidden = state.data.sources.books !== 'mock';
-  const grid = $('booksGrid');
-  if (!state.data.books.length) {
-    grid.innerHTML = '<div class="empty"><b>Каталог недоступен</b>Источник «Лань» не ответил и демо-данные не загрузились.</div>';
-    return;
-  }
-  if (!list.length) {
-    grid.innerHTML = '<div class="empty"><b>Ничего не найдено</b>Попробуй другой запрос — например, «Python» или «сети».</div>';
-    return;
-  }
-  grid.innerHTML = list.map(b => {
-    const color = SPINES[hash(b.title) % SPINES.length];
-    return `<article class="book" style="--bc:${color}">
-      <div class="spine"></div>
-      <div class="book-body">
-        <h3>${esc(b.title)}</h3>
-        <div class="author">${esc(b.author)}</div>
-        <div class="book-foot"><span class="year">${esc(b.year || 'б/г')}</span>
-          <a class="book-link" href="${esc(b.url)}" target="_blank" rel="noopener">Открыть в Лани ↗</a></div>
-      </div>
-    </article>`;
-  }).join('');
+/* ---------- рендер: hero ---------- */
+function renderHero(){
+  const h=new Date().getHours();
+  const g=h<6?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер';
+  $('greet').innerHTML=`${g}, <em>студент</em>`;
+  $('dateLine').textContent=new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+  $('statPlaces').textContent=state.data?state.data.places.length:'—';
+  $('statBooks').textContent=state.data?state.data.books.length:'—';
+  const loc=state.data&&state.data.location;
+  $('cityNote').innerHTML=loc
+    ? `<b>${esc(loc.name)}</b>${loc.region?', '+esc(loc.region):''}${loc.country?', '+esc(loc.country):''} · ${loc.lat.toFixed(3)}, ${loc.lon.toFixed(3)}`
+    : (state.coords?'Координаты определены — загружаем…':state.city?`Город: <b>${esc(state.city)}</b>`:'Город не выбран — используется Казань');
+  renderRecent();
 }
-$('bookSearch').addEventListener('input', e => { state.books.q = e.target.value.trim().toLowerCase(); renderBooks(); });
-$('bookSort').addEventListener('change', e => { state.books.sort = e.target.value; renderBooks(); });
+function tickCache(){
+  const el=$('statCache'),info=$('cacheInfo');
+  if(!state.data||!state.data.generated_at){el.textContent='—';info.textContent='кэш 10 мин';return;}
+  const t=new Date(state.data.generated_at).getTime();
+  if(isNaN(t)){el.textContent='—';info.textContent='кэш 10 мин';return;}
+  const left=Math.max(0,Math.round((t+TTL*1000-Date.now())/1000));
+  const mm=Math.floor(left/60),ss=String(left%60).padStart(2,'0');
+  el.textContent=left>0?`${mm}:${ss}`:'истёк';
+  info.textContent=left>0?`кэш обновится через ${mm}:${ss}`:'кэш истёк — нажми «Обновить»';
+}
+setInterval(tickCache,1000);
 
-/* ================= рендер: источники ================= */
-function renderSources() {
-  const defs = [
-    ['weather', 'Погода', 'open-meteo.com · REST, без ключа', 'var(--cyan)', '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v3M5.6 5.6l2.2 2.2M3 12h3M18.4 5.6l-2.2 2.2M21 12h-3"/><path d="M7 20a5 5 0 0 1 .8-9.9 6 6 0 0 1 11.4 2A4 4 0 0 1 18 20H7z"/></svg>'],
-    ['places', 'Места у вуза', 'overpass-api.de · OSM, без ключа', 'var(--magenta)', '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>'],
-    ['books', 'Книги · ЭБС «Лань»', 'e.lanbook.com · парсинг открытых метаданных', 'var(--amber)', '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>']
-  ];
-  $('srcRows').innerHTML = defs.map(([key, name, url, color, icon]) => {
-    const st = STATUS[state.data.sources[key]] || STATUS.error;
-    return `<div class="src-row">
-      <div class="src-ico" style="color:${color};background:color-mix(in srgb,${color} 12%,transparent);border:1px solid color-mix(in srgb,${color} 32%,transparent)">${icon}</div>
-      <div><div class="name">${name}</div><div class="url">${url}</div></div>
+/* ---------- рендер: погода ---------- */
+function weatherIcon(desc){
+  const d=(desc||'').toLowerCase();
+  const wrap=i=>`<svg viewBox="0 0 100 100" width="86" height="86" fill="none" stroke-linecap="round" aria-hidden="true">${i}</svg>`;
+  if(d.includes('гроз'))return wrap('<path d="M50 12 30 52h16l-6 36 30-46H52l8-30z" fill="#ffb43a" stroke="#ffb43a" stroke-width="2" class="bob"/>');
+  if(d.includes('снег')||d.includes('измороз'))return wrap('<g class="spin-slow" stroke="#9fdcff" stroke-width="3"><path d="M50 15v70M50 15l-8 8M50 15l8 8M50 85l-8-8M50 85l8-8M20 32.5l60 35M20 32.5l2 11M20 32.5l11-2M80 67.5l-2-11M80 67.5l-11 2M20 67.5l60-35M20 67.5l11 2M20 67.5l2-11M80 32.5l-11-2M80 32.5l-2 11"/></g>');
+  if(d.includes('дожд')||d.includes('ливен')||d.includes('морос'))return wrap('<path d="M30 45a18 18 0 1 1 8-34 22 22 0 0 1 40 8 15 15 0 0 1-4 29H30z" stroke="#98a2cf" stroke-width="3" fill="rgba(152,162,207,.12)"/><g stroke="#35e0ff" stroke-width="3.4"><path class="drop" d="M36 62v8"/><path class="drop" d="M50 62v8"/><path class="drop" d="M64 62v8"/></g>');
+  if(d.includes('туман')||d.includes('пасмур')||d.includes('облач'))return wrap('<path d="M30 50a18 18 0 1 1 8-34 22 22 0 0 1 40 8 15 15 0 0 1-4 29H30z" stroke="#98a2cf" stroke-width="3" fill="rgba(152,162,207,.12)" class="bob"/><g stroke="#6a74a8" stroke-width="3"><path d="M28 72h44M36 82h28"/></g>');
+  if(d.includes('ясно')||d.includes('преимуш'))return wrap('<g class="spin-slow" stroke="#ffb43a" stroke-width="3.4"><circle cx="50" cy="50" r="17" fill="rgba(255,180,58,.18)"/><path d="M50 18v9M50 73v9M18 50h9M73 50h9M27 27l6.5 6.5M66.5 66.5 73 73M27 73l6.5-6.5M66.5 33.5 73 27"/></g>');
+  return wrap('<circle cx="50" cy="50" r="26" stroke="#60a5fa" stroke-width="3" fill="rgba(96,165,250,.12)" class="bob"/><path d="M50 38v14l9 6" stroke="#60a5fa" stroke-width="3.4"/>');
+}
+function dressHint(t){
+  if(t<=-10)return '🧥 Пуховик, шапка и шарф — сегодня настоящий мороз.';
+  if(t<=0)return '🧣 Тёплая куртка и шапка: около нуля, не замерзай по дороге на пары.';
+  if(t<=10)return '🧥 Куртка или пальто — прохладно, но терпимо.';
+  if(t<=20)return '👕 Лёгкая куртка или худи — отличная погода.';
+  return '😎 Футболка — тепло! Не забудь воду.';
+}
+let tempRaf=null;
+function animateTemp(to){
+  const el=$('tempVal');if(!el)return;
+  if(tempRaf)cancelAnimationFrame(tempRaf);
+  const from=state.prevTemp,t0=performance.now(),dur=reduced?1:900;
+  const step=t=>{
+    const p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3),v=from+(to-from)*e;
+    el.textContent=(v>0?'+':'')+v.toFixed(1)+'°';
+    if(p<1)tempRaf=requestAnimationFrame(step);else{tempRaf=null;state.prevTemp=to;}
+  };
+  tempRaf=requestAnimationFrame(step);
+}
+function renderWeather(){
+  const card=$('weatherCard');
+  const city=(state.data&&state.data.location.name)||state.city||'Казань';
+  const w=state.data&&state.data.weather;
+  if(!w){
+    card.innerHTML=`<div class="state-box">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.01"/></svg>
+      <b>Погода недоступна</b>
+      <span class="hint">${state.offline?'Backend не отвечает — запусти сервер и нажми «Повторить».':'Open-Meteo не ответил для точки «'+esc(city)+'».'}</span>
+      <button class="btn" id="wRetry">Повторить запрос</button></div>`;
+    $('wRetry').addEventListener('click',()=>load(true));
+    state.prevTemp=0;return;
+  }
+  const st=STATUS[state.data.sources.weather]||STATUS.error;
+  card.innerHTML=`
+    <div class="w-top"><div>
+      <div class="w-label">Погода · ${esc(city)}</div>
+      <div class="temp" id="tempVal">—</div>
+      <div class="w-desc">${esc(w.description[0].toUpperCase()+w.description.slice(1))}</div>
+    </div><div class="w-icon">${weatherIcon(w.description)}</div></div>
+    <div class="dress">${dressHint(w.temperature)}</div>
+    <div class="w-meta">
+      <span class="chip-meta">ветер ${esc(w.wind_speed)} км/ч</span>
+      <span class="chip-meta">обновлено ${esc(fmtDT(w.time))}</span>
       <span class="badge ${st.c}">${st.t}</span>
     </div>`;
+  animateTemp(w.temperature);
+}
+
+/* ---------- рендер: места ---------- */
+function renderChips(){
+  const places=state.data?state.data.places:[];
+  const counts={all:places.length};
+  for(const p of places)counts[p.category]=(counts[p.category]||0)+1;
+  const defs=[['all','Все'],['библиотека','Библиотеки'],['кафе','Кафе'],['фастфуд','Фастфуд']];
+  $('chips').innerHTML=defs.map(([k,l])=>
+    `<button class="chip ${state.filters.cat===k?'active':''}" data-cat="${k}">${l}<span class="n">${counts[k]||0}</span></button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+    state.filters.cat=c.dataset.cat;persist();renderChips();renderPlaces();
+  }));
+}
+function placesFiltered(){
+  const all=state.data?state.data.places:[];
+  const c=(state.data&&state.data.location)||{lat:55.7963,lon:49.1088};
+  const f=state.filters;
+  let list=all.map(p=>({...p,km:distKm(c.lat,c.lon,p.lat,p.lon)}));
+  if(f.cat!=='all')list=list.filter(p=>p.category===f.cat);
+  if(f.q)list=list.filter(p=>(p.name+' '+(p.address||'')).toLowerCase().includes(f.q));
+  list=list.filter(p=>p.km*1000<=f.radius);
+  list.sort(f.sort==='name'?(a,b)=>a.name.localeCompare(b.name,'ru'):(a,b)=>a.km-b.km);
+  return list;
+}
+function renderPlaces(){
+  const grid=$('placesGrid'),all=state.data?state.data.places:[];
+  const loc=state.data&&state.data.location;
+  $('placesSub').textContent=loc
+    ? `Библиотеки, кафе и фастфуд вокруг точки «${loc.name}». Расстояния считаются от центра города.`
+    : 'Библиотеки, кафе и фастфуд вокруг выбранной точки.';
+  if(!all.length){
+    $('placesCount').textContent='';
+    grid.innerHTML=`<div class="empty"><b>Мест нет</b>${state.offline?'Backend недоступен.':'Overpass не вернул объектов в радиусе '+FETCH_RADIUS+' м.'}
+      <br><button class="btn" id="pRetry">Обновить данные</button></div>`;
+    $('pRetry').addEventListener('click',()=>load(true));return;
+  }
+  const list=placesFiltered();
+  $('placesCount').textContent=`показано ${list.length} из ${all.length}`;
+  if(!list.length){
+    grid.innerHTML='<div class="empty"><b>Ничего не найдено</b>Увеличь радиус или сбрось фильтры.<br><button class="btn" id="resetFilters">Сбросить фильтры</button></div>';
+    $('resetFilters').addEventListener('click',()=>{
+      state.filters={cat:'all',q:'',sort:'distance',radius:1500};
+      $('placeSearch').value='';$('placeSort').value='distance';
+      $('radius').value=1500;$('radiusVal').textContent='1.5 км';
+      persist();renderChips();renderPlaces();toast('Фильтры сброшены','info');
+    });
+    return;
+  }
+  grid.innerHTML=list.map((p,i)=>{
+    const c=CATS[p.category]||CATS['место'];
+    return `<button class="place" style="--pc:${c.color}" data-i="${i}" aria-label="Подробнее: ${esc(p.name)}">
+      <div class="place-head"><div class="place-ico">${c.icon}</div>
+        <div><h3>${esc(p.name)}</h3><div class="cat">${esc(p.category)}</div></div></div>
+      <div class="addr">${p.address?esc(p.address):'адрес не указан'}</div>
+      <div class="place-foot"><span class="dist">${fmtDist(p.km)}</span><span class="more">Подробнее →</span></div>
+    </button>`;
   }).join('');
-  $('genAt').textContent = 'сформировано ' + fmtDT(state.data.generated_at);
+  grid.querySelectorAll('.place').forEach(el=>el.addEventListener('click',()=>openDrawer(list[+el.dataset.i])));
 }
+$('placeSearch').addEventListener('input',e=>{state.filters.q=e.target.value.trim().toLowerCase();persist();renderPlaces();});
+$('placeSort').addEventListener('change',e=>{state.filters.sort=e.target.value;persist();renderPlaces();});
+$('radius').addEventListener('input',e=>{
+  state.filters.radius=+e.target.value;
+  $('radiusVal').textContent=(+e.target.value/1000).toFixed(1)+' км';
+  persist();renderPlaces();
+});
 
-/* ================= общий рендер ================= */
-function renderAll() {
-  renderHero(); renderWeather(); renderChips(); renderPlaces(); renderBooks(); renderSources();
+/* ---------- drawer ---------- */
+function openDrawer(p){
+  if(!p)return;
+  state.drawerPlace=p;
+  const c=CATS[p.category]||CATS['место'];
+  const osm=`https://www.openstreetmap.org/?mlat=${p.lat.toFixed(5)}&mlon=${p.lon.toFixed(5)}#map=17/${p.lat.toFixed(5)}/${p.lon.toFixed(5)}`;
+  const route=`https://www.openstreetmap.org/directions?to=${p.lat.toFixed(5)},${p.lon.toFixed(5)}`;
+  $('drawerTitle').textContent=p.name;
+  $('drawerBody').innerHTML=`
+    <div class="place-ico" style="--pc:${c.color};width:54px;height:54px;margin-bottom:16px">${c.icon}</div>
+    <div class="kv"><span>Категория</span><b>${esc(p.category)}</b></div>
+    <div class="kv"><span>Адрес</span><b>${p.address?esc(p.address):'не указан в OSM'}</b></div>
+    <div class="kv"><span>Расстояние</span><b>${fmtDist(p.km)}</b></div>
+    <div class="kv"><span>Широта</span><b>${p.lat.toFixed(5)}</b></div>
+    <div class="kv"><span>Долгота</span><b>${p.lon.toFixed(5)}</b></div>
+    <div class="kv"><span>Источник</span><b>OpenStreetMap · Overpass</b></div>
+    <p style="margin-top:16px;font-size:12.5px;color:var(--faint)">Данные предоставлены участниками OpenStreetMap. Адрес может отсутствовать, если он не заполнен в карте.</p>`;
+  $('drawerActions').innerHTML=`
+    <a class="btn primary" href="${osm}" target="_blank" rel="noopener">Открыть на карте ↗</a>
+    <a class="btn" href="${route}" target="_blank" rel="noopener">Маршрут</a>
+    <button class="btn" id="copyCoords">Копировать координаты</button>`;
+  $('copyCoords').addEventListener('click',()=>copy(`${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`,'Место'));
+  $('drawer').classList.add('show');$('drawer').setAttribute('aria-hidden','false');
+  $('backdrop').classList.add('show');
+  $('drawerClose').focus();
 }
+function closeDrawer(){
+  $('drawer').classList.remove('show');$('drawer').setAttribute('aria-hidden','true');
+  $('backdrop').classList.remove('show');state.drawerPlace=null;
+}
+$('drawerClose').addEventListener('click',closeDrawer);
+$('backdrop').addEventListener('click',closeDrawer);
 
-/* ================= scroll-reveal и активная навигация ================= */
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
-document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-const navIO = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) document.querySelectorAll('.nav-links a').forEach(a => a.classList.toggle('active', a.dataset.sec === e.target.id));
-}), { rootMargin: '-40% 0px -55% 0px' });
-['hero', 'places', 'books', 'sources'].forEach(id => navIO.observe($(id)));
+/* ---------- рендер: книги ---------- */
+function renderBooks(){
+  const books=state.data?state.data.books:[];
+  const err=state.data&&state.data.sources.books==='error';
+  const note=$('booksNote');
+  note.hidden=!err;
+  if(err){
+    note.className='note warn';
+    note.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg><span>Каталог «Лань» не вернул книг по запросу «'+esc(state.q)+'». Проверь адрес поиска: запусти <code>python tools/inspect_lan.py</code> и подставь найденные <code>LAN_SEARCH_URL</code> / <code>LAN_QUERY_PARAM</code> в <code>app/clients.py</code>.</span>';
+  }
+  let list=[...books];
+  list.sort(state.bookSort==='title'?(a,b)=>a.title.localeCompare(b.title,'ru'):(a,b)=>(b.year||'').localeCompare(a.year||''));
+  $('booksCount').textContent=books.length?`найдено ${books.length}`:'';
+  const grid=$('booksGrid');
+  if(!list.length){
+    grid.innerHTML=`<div class="empty"><b>Книг нет</b>${state.offline?'Backend недоступен.':'По запросу «'+esc(state.q)+'» каталог ничего не отдал.'}
+      <br><button class="btn" id="bRetry">Повторить поиск</button></div>`;
+    $('bRetry').addEventListener('click',()=>load(true));return;
+  }
+  grid.innerHTML=list.map((b,i)=>{
+    const color=SPINES[hash(b.title)%SPINES.length];
+    return `<article class="book" style="--bc:${color}"><div class="spine"></div>
+      <div class="book-body"><h3>${esc(b.title)}</h3>
+        <div class="author">${esc(b.author)}</div>
+        <div class="book-foot"><span class="year">${esc(b.year||'б/г')}</span>
+          <div class="book-actions">
+            <button class="copy-btn" data-copy="${i}" aria-label="Скопировать ссылку на книгу" title="Скопировать ссылку">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            <a class="book-link" href="${esc(safeUrl(b.url))}" target="_blank" rel="noopener">Открыть в Лани ↗</a>
+          </div></div>
+      </div></article>`;
+  }).join('');
+  grid.querySelectorAll('[data-copy]').forEach(btn=>btn.addEventListener('click',()=>{
+    const b=list[+btn.dataset.copy];copy(b.url,'Ссылка на книгу');
+  }));
+}
+let bookTimer=null;
+$('bookSearch').addEventListener('input',e=>{
+  clearTimeout(bookTimer);
+  const v=e.target.value.trim();
+  bookTimer=setTimeout(()=>{state.q=v||'программирование';persist();load();},700);
+});
+$('bookSort').addEventListener('change',e=>{state.bookSort=e.target.value;persist();renderBooks();});
 
-/* ================= старт ================= */
+/* ---------- рендер: источники ---------- */
+function renderSources(){
+  const src=state.data?state.data.sources:{weather:'error',places:'error',books:'error'};
+  const defs=[
+    ['weather','Погода','api.open-meteo.com · REST, без ключа','var(--cyan)','<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v3M5.6 5.6l2.2 2.2M3 12h3M18.4 5.6l-2.2 2.2M21 12h-3"/><path d="M7 20a5 5 0 0 1 .8-9.9 6 6 0 0 1 11.4 2A4 4 0 0 1 18 20H7z"/></svg>'],
+    ['places','Места рядом','overpass-api.de · OpenStreetMap','var(--magenta)','<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>'],
+    ['books','Книги · ЭБС «Лань»','e.lanbook.com · реальные ссылки на книги','var(--amber)','<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>']
+  ];
+  $('srcRows').innerHTML=defs.map(([k,n,u,c,i])=>{
+    const st=STATUS[src[k]]||STATUS.error;
+    return `<div class="src-row">
+      <div class="src-ico" style="color:${c};background:color-mix(in srgb,${c} 12%,transparent);border:1px solid color-mix(in srgb,${c} 32%,transparent)">${i}</div>
+      <div style="min-width:0"><div class="name">${n}</div><div class="url">${u}</div></div>
+      <span class="badge ${st.c}">${st.t}</span></div>`;
+  }).join('');
+  $('genAt').textContent='сформировано '+(state.data?fmtDT(state.data.generated_at):'—');
+  $('exportBtn').disabled=!state.data;
+  tickCache();
+}
+$('exportBtn').addEventListener('click',()=>{
+  if(!state.data)return;
+  const name=(state.data.location.name||'city').replace(/[^\wа-яё-]+/gi,'_');
+  const blob=new Blob([JSON.stringify(state.data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`digest-${name}-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('JSON выгружен — можно приложить к отчёту','ok');
+});
+
+/* ---------- скелетоны и общий рендер ---------- */
+function renderSkeletons(){
+  $('weatherCard').innerHTML='<div class="sk sk-line" style="height:70px;width:60%"></div><div class="sk sk-line" style="width:40%"></div><div class="sk sk-line" style="height:44px;margin-top:18px"></div>';
+  $('placesGrid').innerHTML=Array.from({length:6},()=>'<div class="sk" style="height:150px"></div>').join('');
+  $('booksGrid').innerHTML=Array.from({length:3},()=>'<div class="sk" style="height:160px"></div>').join('');
+}
+function renderAll(){renderHero();renderWeather();renderChips();renderPlaces();renderBooks();renderSources();}
+
+/* ---------- клавиатура ---------- */
+addEventListener('keydown',e=>{
+  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if(e.key==='Escape'){closeDrawer();return;}
+  if(e.ctrlKey&&e.key.toLowerCase()==='k'){e.preventDefault();$('cityInput').focus();$('cityInput').select();return;}
+  if(e.key==='/'&&!typing){e.preventDefault();$('placeSearch').focus();}
+});
+
+/* ---------- старт ---------- */
+if(state.city)$('cityInput').value=state.city;
+$('bookSearch').value=state.q;
+$('placeSearch').value=state.filters.q;
+$('placeSort').value=state.filters.sort;
+$('bookSort').value=state.bookSort;
+$('radius').value=state.filters.radius;
+$('radiusVal').textContent=(state.filters.radius/1000).toFixed(1)+' км';
+renderHero();renderChips();renderSources();
 load();
 </script>
 </body>

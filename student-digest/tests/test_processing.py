@@ -2,97 +2,138 @@ import asyncio
 import httpx
 import respx
 
-from app import processing
-from app.clients import WEATHER_URL, OVERPASS_URL, LAN_SEARCH_URL, ApiError, fetch_json
-from app.processing import (TTLCache, normalize_weather, normalize_places,
-                            parse_books, build_digest)
-from tests.samples import WEATHER_RAW, PLACES_RAW, LAN_HTML
+from app.clients import (WEATHER_URL, OVERPASS_URL, LAN_SEARCH_URL, GEOCODE_URL,
+                         REVERSE_URL, ApiError, fetch_json)
+from app.models import Location
+from app.processing import (TTLCache, normalize_weather, normalize_places, parse_books,
+                            build_digest, resolve_location)
+from tests.samples import WEATHER_RAW, PLACES_RAW, LAN_HTML, GEOCODE_RAW, REVERSE_RAW
+
+KZN = Location(name="Казань", lat=55.7963, lon=49.1088)
+MSK = Location(name="Москва", lat=55.7558, lon=37.6173)
+
 
 def _mock_all_ok():
-    """Моки всех трёх источников; возвращает маршруты для перенастройки."""
     return {
-        "weather": respx.route(
-            method="GET", url__startswith=WEATHER_URL
-        ).mock(return_value=httpx.Response(200, json=WEATHER_RAW)),
-        "places": respx.route(
-            method="POST", url=OVERPASS_URL
-        ).mock(return_value=httpx.Response(200, json=PLACES_RAW)),
-        "books": respx.route(
-            method="GET", url__startswith=LAN_SEARCH_URL
-        ).mock(return_value=httpx.Response(200, text=LAN_HTML)),
+        "weather": respx.route(method="GET", url__startswith=WEATHER_URL).mock(
+            return_value=httpx.Response(200, json=WEATHER_RAW)),
+        "places": respx.route(method="POST", url__startswith=OVERPASS_URL).mock(
+            return_value=httpx.Response(200, json=PLACES_RAW)),
+        "books": respx.route(method="GET", url__startswith=LAN_SEARCH_URL).mock(
+            return_value=httpx.Response(200, text=LAN_HTML)),
     }
+
 
 def test_normalize_weather():
     w = normalize_weather(WEATHER_RAW)
     assert w.temperature == -8.2 and w.description == "небольшой снег"
 
-def test_normalize_places():
-    places = normalize_places(PLACES_RAW)
-    assert len(places) == 2                      # элемент без имени отфильтрован
-    assert places[0].category == "библиотека"
-    assert places[0].address == "Кремлёвская, 18"
 
-def test_parse_books():
+def test_normalize_places():
+    p = normalize_places(PLACES_RAW)
+    assert len(p) == 2 and p[0].category == "библиотека" and p[0].address == "Кремлёвская, 18"
+
+
+def test_parse_books_real_links():
     books = parse_books(LAN_HTML)
-    assert len(books) == 2
-    assert books[0].title == "Основы Python"
-    assert books[0].url == "https://e.lanbook.com/book/1001"
+    assert len(books) == 2                                   # дубль и /about отсеяны
+    assert books[0].url == "https://e.lanbook.com/book/123456"
+    assert books[1].url == "https://e.lanbook.com/book/987654"
+    assert books[0].author == "Иванов И.И." and books[0].year == "2023"
+
 
 def test_parse_books_empty():
-    assert parse_books("<html></html>") == []    # верстка сменилась -> пустой список
+    assert parse_books("<html><a href='/about'>О нас</a></html>") == []
+
 
 def test_cache_ttl_and_stale():
-    c = TTLCache(ttl=0)
-    c.set("k", "value")
-    assert c.get("k") is None and c.get_stale("k") == "value"
+    c = TTLCache(ttl=0); c.set("k", "v")
+    assert c.get("k") is None and c.get_stale("k") == "v"
+
 
 def test_retry_then_success():
     with respx.mock:
         route = respx.get("https://x.test").mock(side_effect=[
-            httpx.ConnectTimeout("timeout"), httpx.Response(200, json={"a": 1})])
+            httpx.ConnectTimeout("t"), httpx.Response(200, json={"a": 1})])
         assert asyncio.run(fetch_json("https://x.test")) == {"a": 1}
         assert route.call_count == 2
 
-def test_invalid_json_raises_api_error():
+
+def test_invalid_json():
     with respx.mock:
         respx.get("https://x.test").mock(return_value=httpx.Response(200, text="oops"))
         try:
-            asyncio.run(fetch_json("https://x.test", retries=1))
-            assert False
+            asyncio.run(fetch_json("https://x.test", retries=1)); assert False
         except ApiError:
             pass
+
 
 def test_aggregator_ok():
     with respx.mock:
         _mock_all_ok()
-        d = asyncio.run(build_digest(TTLCache()))
+        d = asyncio.run(build_digest(TTLCache(), KZN))
     assert d.weather and len(d.places) == 2 and len(d.books) == 2
     assert d.sources.weather == d.sources.places == d.sources.books == "ok"
+    assert d.location.name == "Казань"
 
-def test_books_fallback_to_mock():
+
+def test_books_error_no_mock():
     with respx.mock:
         routes = _mock_all_ok()
-        routes["books"].mock(return_value=httpx.Response(500))   # Лань упала
-        d = asyncio.run(build_digest(TTLCache()))
-    assert d.sources.books == "mock" and len(d.books) == 3       # из books_mock.json
+        routes["books"].mock(return_value=httpx.Response(500))
+        d = asyncio.run(build_digest(TTLCache(), KZN))
+    assert d.books == [] and d.sources.books == "error"      # никаких подставных данных
 
-def test_weather_fallback_to_stale():
-    c = TTLCache(ttl=0)                          # кэш «протух», API упал
-    c.set("weather", normalize_weather(WEATHER_RAW))
+
+def test_weather_stale_fallback():
+    c = TTLCache(ttl=0); c.set("weather:55.796,49.109", normalize_weather(WEATHER_RAW))
     with respx.mock:
         routes = _mock_all_ok()
         routes["weather"].mock(return_value=httpx.Response(500))
-        d = asyncio.run(build_digest(c))
+        d = asyncio.run(build_digest(c, KZN))
     assert d.weather.temperature == -8.2 and d.sources.weather == "stale"
 
-def test_all_sources_error(monkeypatch):
-    def broken_mock():
-        raise FileNotFoundError
-    monkeypatch.setattr(processing, "load_books_mock", broken_mock)
+
+def test_all_sources_error():
     with respx.mock:
-        respx.get(WEATHER_URL).mock(return_value=httpx.Response(500))
-        respx.post(OVERPASS_URL).mock(return_value=httpx.Response(500))
-        respx.get(LAN_SEARCH_URL).mock(return_value=httpx.Response(500))
-        d = asyncio.run(build_digest(TTLCache()))
+        respx.route(method="GET", url__startswith=WEATHER_URL).mock(return_value=httpx.Response(500))
+        respx.route(method="POST", url__startswith=OVERPASS_URL).mock(return_value=httpx.Response(500))
+        respx.route(method="GET", url__startswith=LAN_SEARCH_URL).mock(return_value=httpx.Response(500))
+        d = asyncio.run(build_digest(TTLCache(), KZN))
     assert d.weather is None and d.places == [] and d.books == []
-    assert d.sources.weather == d.sources.places == d.sources.books == "error"
+
+
+def test_cache_is_per_city():
+    with respx.mock:
+        routes = _mock_all_ok()
+        c = TTLCache()
+        asyncio.run(build_digest(c, KZN))
+        asyncio.run(build_digest(c, MSK))
+        asyncio.run(build_digest(c, KZN))
+        assert routes["weather"].call_count == 2             # Казань из кэша, Москва — новый запрос
+
+
+def test_resolve_location_by_city():
+    with respx.mock:
+        respx.route(method="GET", url__startswith=GEOCODE_URL).mock(
+            return_value=httpx.Response(200, json=GEOCODE_RAW))
+        loc = asyncio.run(resolve_location(city="Казань"))
+    assert loc.name == "Казань" and loc.lat == 55.7963 and loc.region == "Татарстан"
+
+
+def test_resolve_location_by_coords():
+    with respx.mock:
+        respx.route(method="GET", url__startswith=REVERSE_URL).mock(
+            return_value=httpx.Response(200, json=REVERSE_RAW))
+        loc = asyncio.run(resolve_location(lat=55.8, lon=49.1))
+    assert loc.name == "Казань"
+
+
+def test_resolve_unknown_city():
+    with respx.mock:
+        respx.route(method="GET", url__startswith=GEOCODE_URL).mock(
+            return_value=httpx.Response(200, json={"results": []}))
+        try:
+            asyncio.run(resolve_location(city="Ыыыы")); assert False
+        except ApiError:
+            pass
