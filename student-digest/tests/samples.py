@@ -2,10 +2,12 @@ WEATHER_RAW = {"current": {"time": "2026-12-16T04:45", "temperature_2m": -8.2,
                            "wind_speed_10m": 11.3, "weather_code": 71}}
 
 PLACES_RAW = {"elements": [
-    {"lat": 55.79, "lon": 49.11, "tags": {"name": "Научная библиотека КФУ",
+    {"type": "node", "lat": 55.79, "lon": 49.11, "tags": {"name": "Научная библиотека КФУ",
      "amenity": "library", "addr:street": "Кремлёвская", "addr:housenumber": "18"}},
-    {"lat": 55.80, "lon": 49.12, "tags": {"name": "Кафе у дома", "amenity": "cafe"}},
-    {"lat": 55.81, "lon": 49.13, "tags": {"amenity": "cafe"}},
+    {"type": "node", "lat": 55.80, "lon": 49.12, "tags": {"name": "Кафе у дома", "amenity": "cafe"}},
+    {"type": "node", "lat": 55.81, "lon": 49.13, "tags": {"amenity": "cafe"}},
+    {"type": "way", "center": {"lat": 55.795, "lon": 49.115},
+     "tags": {"name": "Библиотека КФУ, корпус 2", "amenity": "library"}},
 ]}
 
 LAN_HTML = """

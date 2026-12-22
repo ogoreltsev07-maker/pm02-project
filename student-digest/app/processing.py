@@ -5,8 +5,8 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from .clients import (ApiError, DEFAULT_CITY, LAN_BASE, LAN_TERM,
-                      geocode_city, reverse_city, get_weather, get_places, get_books_html)
+from .clients import (ApiError, BOOK_LINK_RE, DEFAULT_CITY, LAN_BASE, LAN_TERM,
+                      geocode_city, reverse_city, get_weather, get_places, fetch_books)
 from .models import Location, Weather, Place, Book, Digest, SourceStatus
 
 WMO = {0: "ясно", 1: "преимущественно ясно", 2: "переменная облачность",
@@ -16,7 +16,6 @@ WMO = {0: "ясно", 1: "преимущественно ясно", 2: "пере
 
 AMENITY_RU = {"library": "библиотека", "cafe": "кафе", "fast_food": "фастфуд"}
 
-BOOK_RE = re.compile(r"/book/\d+")
 YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
 AUTHOR_RE = re.compile(r"[А-ЯЁ][а-яё]{1,20}\s+[А-ЯЁ]\.\s?[А-ЯЁ]\.")
 
@@ -30,15 +29,24 @@ def normalize_weather(raw: dict) -> Weather:
 
 
 def normalize_places(raw: dict) -> list[Place]:
-    places = []
+    places, seen = [], set()
     for el in raw.get("elements", []):
         tags = el.get("tags", {})
         if not tags.get("name"):
             continue
+        center = el.get("center") or {}
+        lat = el.get("lat", center.get("lat"))
+        lon = el.get("lon", center.get("lon"))
+        if lat is None or lon is None:
+            continue
+        key = (tags["name"], round(lat, 4), round(lon, 4))
+        if key in seen:
+            continue
+        seen.add(key)
         addr = ", ".join(filter(None, [tags.get("addr:street"), tags.get("addr:housenumber")]))
         places.append(Place(name=tags["name"],
                             category=AMENITY_RU.get(tags.get("amenity"), "место"),
-                            lat=el["lat"], lon=el["lon"], address=addr or None))
+                            lat=lat, lon=lon, address=addr or None))
     return places
 
 
@@ -47,7 +55,7 @@ def parse_books(html: str, base: str = LAN_BASE, limit: int = 12) -> list[Book]:
     soup = BeautifulSoup(html, "html.parser")
     books, seen = [], set()
     for a in soup.find_all("a", href=True):
-        if not BOOK_RE.search(a["href"]):
+        if not BOOK_LINK_RE.search(a["href"]):
             continue
         url = urljoin(base, a["href"])
         if url in seen:
@@ -130,7 +138,13 @@ async def build_digest(cache: TTLCache, location: Location,
         return normalize_places(await get_places(location.lat, location.lon, radius))
 
     async def _books():
-        return parse_books(await get_books_html(term))
+        html, is_search = await fetch_books(term)
+        books = parse_books(html)
+        if not is_search and term:
+            t = term.lower()
+            matched = [b for b in books if t in b.title.lower() or t in b.author.lower()]
+            return matched or books      # реальный список каталога, если поиск не сработал
+        return books
 
     weather, w = await _get_source(cache, f"weather:{geo}", _weather)
     places, p = await _get_source(cache, f"places:{geo}:{radius}", _places)

@@ -3,7 +3,7 @@ import httpx
 import respx
 
 from app import main
-from app.clients import WEATHER_URL, OVERPASS_URL, LAN_SEARCH_URL, GEOCODE_URL
+from app.clients import WEATHER_URL, GEOCODE_URL
 from tests.samples import WEATHER_RAW, PLACES_RAW, LAN_HTML, GEOCODE_RAW
 
 
@@ -17,8 +17,8 @@ def get(path: str):
 
 def _mock_all_ok():
     respx.route(method="GET", url__startswith=WEATHER_URL).mock(return_value=httpx.Response(200, json=WEATHER_RAW))
-    respx.route(method="POST", url__startswith=OVERPASS_URL).mock(return_value=httpx.Response(200, json=PLACES_RAW))
-    respx.route(method="GET", url__startswith=LAN_SEARCH_URL).mock(return_value=httpx.Response(200, text=LAN_HTML))
+    respx.route(method="POST", url__regex=r"/api/interpreter").mock(return_value=httpx.Response(200, json=PLACES_RAW))
+    respx.route(method="GET", url__regex=r"e\.lanbook\.com").mock(return_value=httpx.Response(200, text=LAN_HTML))
 
 
 def test_digest_200():
@@ -56,8 +56,8 @@ def test_digest_422_bad_coords():
 def test_digest_503_all_down():
     with respx.mock:
         respx.route(method="GET", url__startswith=WEATHER_URL).mock(return_value=httpx.Response(500))
-        respx.route(method="POST", url__startswith=OVERPASS_URL).mock(return_value=httpx.Response(500))
-        respx.route(method="GET", url__startswith=LAN_SEARCH_URL).mock(return_value=httpx.Response(500))
+        respx.route(method="POST", url__regex=r"/api/interpreter").mock(return_value=httpx.Response(500))
+        respx.route(method="GET", url__regex=r"e\.lanbook\.com").mock(return_value=httpx.Response(500))
         r = get("/api/digest")
     assert r.status_code == 503
 
