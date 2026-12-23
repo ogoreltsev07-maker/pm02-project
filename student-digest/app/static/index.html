@@ -425,7 +425,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11px;padding:3px 7px;b
 <script>
 'use strict';
 const API='/api/digest', API_ABS='http://127.0.0.1:8000/api/digest';
-const FETCH_RADIUS=2000, TTL=600;
+const FETCH_RADIUS=1200, TTL=600;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'#';
@@ -524,20 +524,22 @@ const navIO=new IntersectionObserver(es=>es.forEach(e=>{
 
 /* ---------- API ---------- */
 class HttpError extends Error{constructor(code,msg){super(msg);this.code=code;}}
-function buildUrl(base){
+function buildUrl(base,force){
   const p=new URLSearchParams();
   if(state.coords){p.set('lat',state.coords.lat.toFixed(5));p.set('lon',state.coords.lon.toFixed(5));}
   else if(state.city){p.set('city',state.city);}
   p.set('radius',FETCH_RADIUS);p.set('q',state.q||'программирование');
+  if(force)p.set('refresh','true');
   return base+'?'+p.toString();
 }
-async function fetchDigest(){
+async function fetchDigest(force=false){
   const sameOrigin=location.protocol.startsWith('http');
-  const urls=sameOrigin?[buildUrl(API),buildUrl(API_ABS)]:[buildUrl(API_ABS),buildUrl(API)];
+  const urls=sameOrigin?[buildUrl(API,force),buildUrl(API_ABS,force)]
+                        :[buildUrl(API_ABS,force),buildUrl(API,force)];
   let lastErr=null;
   for(const u of urls){
     try{
-      const c=new AbortController(),to=setTimeout(()=>c.abort(),28000);
+      const c=new AbortController(),to=setTimeout(()=>c.abort(),15000);
       const r=await fetch(u,{signal:c.signal});clearTimeout(to);
       const j=await r.json().catch(()=>null);
       if(r.status===404||r.status===422)throw new HttpError(r.status,(j&&j.detail)||'Город не найден');
@@ -559,7 +561,7 @@ async function load(manual=false){
   const btn=$('refreshBtn');btn.classList.add('spin');btn.disabled=true;
   if(state.first)renderSkeletons();
   try{
-    const d=await fetchDigest();
+    const d=await fetchDigest(manual);
     state.data=d;state.offline=false;state.first=false;
     $('banner').classList.remove('show');
     if(d.location&&d.location.name&&state.city)pushRecent(d.location.name);

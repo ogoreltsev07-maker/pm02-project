@@ -125,11 +125,13 @@ def test_overpass_mirror_fallback():
 
 
 def test_lan_param_fallback():
+    def handler(request):
+        if request.url.params.get("q") == "программирование":
+            return httpx.Response(200, text=LAN_HTML)
+        return httpx.Response(200, text="<html>пустая выдача</html>")
     with respx.mock:
         routes = _mock_all_ok()
-        routes["books"].mock(side_effect=[
-            httpx.Response(200, text="<html>пустая выдача</html>"),
-            httpx.Response(200, text=LAN_HTML)])
+        routes["books"].mock(side_effect=handler)
         d = asyncio.run(build_digest(TTLCache(), KZN))
     assert len(d.books) == 2 and d.sources.books == "ok"
 
