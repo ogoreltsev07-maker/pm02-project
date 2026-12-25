@@ -24,3 +24,11 @@ LAN_HTML = """
 GEOCODE_RAW = {"results": [{"name": "Казань", "latitude": 55.7963, "longitude": 49.1088,
                             "country": "Россия", "admin1": "Татарстан"}]}
 REVERSE_RAW = {"address": {"city": "Казань", "state": "Татарстан", "country": "Россия"}}
+
+OL_RAW = {"docs": [
+    {"key": "/works/OL111W", "title": "Основы Python", "author_name": ["Иванов И.И."],
+     "first_publish_year": 2023},
+    {"key": "/works/OL222W", "title": "Базы данных", "author_name": ["Петров П.П."],
+     "first_publish_year": 2022},
+    {"key": "/works/OL333W", "title": "Без названия автора"},
+]}

@@ -11,9 +11,13 @@ REVERSE_URL = "https://nominatim.openstreetmap.org/reverse"
 OVERPASS_MIRRORS = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
 ]
 OVERPASS_URL = OVERPASS_MIRRORS[0]
+
+BOOKS_SOURCE = "openlibrary"
+OPENLIBRARY_URL = "https://openlibrary.org/search.json"
 
 LAN_BASE = "https://e.lanbook.com"
 LAN_SEARCH_URL = LAN_BASE + "/books"
@@ -59,15 +63,17 @@ async def close_client():
 
 
 async def _first_ok(coros):
-    """Гонка: возвращаем первый успешный результат, остальные отменяем."""
+    """Гонка: первый успешный результат, остальные отменяем."""
     tasks = [asyncio.create_task(c) for c in coros]
+    last = None
     try:
         for fut in asyncio.as_completed(tasks):
             try:
                 return await fut
-            except Exception:
+            except Exception as e:
+                last = e
                 continue
-        raise ApiError("все варианты недоступны")
+        raise ApiError(f"все варианты недоступны: {last}")
     finally:
         for t in tasks:
             t.cancel()
@@ -143,13 +149,28 @@ def overpass_query(lat: float, lon: float, radius: int) -> str:
 out center 25;"""
 
 
-async def get_places(lat: float, lon: float, radius: int = 1200) -> dict:
-    """Зеркала опрашиваются параллельно — берём первый ответивший."""
+def overpass_query(lat: float, lon: float, radius: int) -> str:
+    """Два подзапроса вместо шести + node и way (полигоны)."""
+    sel = '["amenity"~"^(library|cafe|fast_food)$"]'
+    return f"""[out:json][timeout:20];
+(
+  node{sel}(around:{radius},{lat},{lon});
+  way{sel}(around:{radius},{lat},{lon});
+);
+out center 30;"""
+
+
+async def get_places(lat: float, lon: float, radius: int = 2000) -> dict:
     query = overpass_query(lat, lon, radius)
-    return await _first_ok([
-        fetch_json(url, data={"data": query}, retries=1, timeout=9.0)
-        for url in OVERPASS_MIRRORS
-    ])
+
+    async def probe(url):
+        # HTTP-таймаут больше серверного, иначе обрываем запрос до ответа
+        data = await fetch_json(url, data={"data": query}, retries=1, timeout=25.0)
+        if not data.get("elements"):
+            raise ApiError(f"{url}: пустой ответ")   # пустое зеркало не должно выигрывать гонку
+        return data
+
+    return await _first_ok([probe(u) for u in OVERPASS_MIRRORS])
 
 
 _lan_combo: tuple[str, str] | None = None
@@ -190,3 +211,9 @@ async def fetch_books(term: str = LAN_TERM) -> tuple[str, bool]:
 async def get_books_html(term: str = LAN_TERM) -> str:
     html, _ = await fetch_books(term)
     return html
+
+async def get_openlibrary(term: str = LAN_TERM) -> dict:
+    """Open Library: открытый поиск книг, без ключа. Реальные страницы: /works/OL…W"""
+    return await fetch_json(OPENLIBRARY_URL, params={
+        "q": term, "limit": 12,
+        "fields": "key,title,author_name,first_publish_year"}, retries=2, timeout=6.0)

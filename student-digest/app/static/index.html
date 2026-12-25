@@ -369,9 +369,9 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11px;padding:3px 7px;b
   </section>
 
   <section id="books" class="reveal">
-    <div class="kicker">ЭБС «Лань» · живой поиск по каталогу</div>
+    <div class="kicker">Open Library · живой поиск по каталогу</div>
     <h2>Книги по дисциплинам</h2>
-    <p class="section-sub">Поисковый запрос уходит в реальный каталог e.lanbook.com. Каждая карточка ведёт на страницу конкретной книги.</p>
+    <p class="section-sub">Поисковый запрос уходит в открытый каталог openlibrary.org. Каждая карточка ведёт на страницу конкретной книги.</p>
     <div class="note" id="booksNote" hidden></div>
     <div class="controls">
       <div class="field">
@@ -425,7 +425,7 @@ kbd{font-family:ui-monospace,Consolas,monospace;font-size:11px;padding:3px 7px;b
 <script>
 'use strict';
 const API='/api/digest', API_ABS='http://127.0.0.1:8000/api/digest';
-const FETCH_RADIUS=1200, TTL=600;
+const FETCH_RADIUS=2000, TTL=600;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'#';
@@ -840,7 +840,7 @@ function renderBooks(){
             <button class="copy-btn" data-copy="${i}" aria-label="Скопировать ссылку на книгу" title="Скопировать ссылку">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             </button>
-            <a class="book-link" href="${esc(safeUrl(b.url))}" target="_blank" rel="noopener">Открыть в Лани ↗</a>
+                        <a class="book-link" href="${esc(safeUrl(b.url))}" target="_blank" rel="noopener">Открыть книгу ↗</a>
           </div></div>
       </div></article>`;
   }).join('');
@@ -862,7 +862,7 @@ function renderSources(){
   const defs=[
     ['weather','Погода','api.open-meteo.com · REST, без ключа','var(--cyan)','<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v3M5.6 5.6l2.2 2.2M3 12h3M18.4 5.6l-2.2 2.2M21 12h-3"/><path d="M7 20a5 5 0 0 1 .8-9.9 6 6 0 0 1 11.4 2A4 4 0 0 1 18 20H7z"/></svg>'],
     ['places','Места рядом','overpass-api.de · OpenStreetMap','var(--magenta)','<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>'],
-    ['books','Книги · ЭБС «Лань»','e.lanbook.com · реальные ссылки на книги','var(--amber)','<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>']
+    ['books','Книги · Open Library','openlibrary.org · реальные ссылки на книги','var(--amber)','<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>']
   ];
   $('srcRows').innerHTML=defs.map(([k,n,u,c,i])=>{
     const st=STATUS[src[k]]||STATUS.error;

@@ -1,12 +1,14 @@
-"""Параллельная сборка дайджеста: gather + дедлайны + stale-while-revalidate + кэш ошибок."""
+import logging
+log = logging.getLogger("digest")
 import asyncio, re, time
 from datetime import datetime
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from .clients import (ApiError, BOOK_LINK_RE, DEFAULT_CITY, LAN_BASE, LAN_TERM,
-                      geocode_city, reverse_city, get_weather, get_places, fetch_books)
+from .clients import (ApiError, BOOK_LINK_RE, BOOKS_SOURCE, DEFAULT_CITY, LAN_BASE, LAN_TERM,
+                      geocode_city, reverse_city, get_weather, get_places, fetch_books,
+                      get_openlibrary)
 from .models import Location, Weather, Place, Book, Digest, SourceStatus
 
 WMO = {0: "ясно", 1: "преимущественно ясно", 2: "переменная облачность",
@@ -70,6 +72,23 @@ def parse_books(html: str, base: str = LAN_BASE, limit: int = 12) -> list[Book]:
         books.append(Book(title=title[:200],
                           author=author.group(0) if author else "не указан",
                           year=year.group(0) if year else "", url=url))
+        if len(books) >= limit:
+            break
+    return books
+
+def normalize_books(raw: dict, limit: int = 12) -> list[Book]:
+    """Open Library -> Book. Ссылка ведёт на реальную страницу произведения."""
+    books = []
+    for doc in raw.get("docs", []):
+        key, title = doc.get("key"), (doc.get("title") or "").strip()
+        if not key or len(title) < 3:
+            continue
+        authors = doc.get("author_name") or []
+        year = doc.get("first_publish_year")
+        books.append(Book(title=title[:200],
+                          author=authors[0] if authors else "не указан",
+                          year=str(year) if year else "",
+                          url="https://openlibrary.org" + key))
         if len(books) >= limit:
             break
     return books
@@ -159,7 +178,8 @@ async def _get_source(cache, key, produce, deadline=8.0, force=False):
             raise ValueError("пустой результат")
         cache.set(key, value)
         return value, "ok"
-    except (asyncio.TimeoutError, ApiError, KeyError, ValueError, TypeError):
+    except (asyncio.TimeoutError, ApiError, KeyError, ValueError, TypeError) as e:
+        log.warning("источник %s недоступен: %s", key, e)
         cache.set_error(key)
         if stale is not None:
             return stale, "stale"
@@ -167,7 +187,7 @@ async def _get_source(cache, key, produce, deadline=8.0, force=False):
 
 
 async def build_digest(cache: TTLCache, location: Location,
-                       radius: int = 1200, term: str = LAN_TERM, force: bool = False) -> Digest:
+                       radius: int = 2000, term: str = LAN_TERM, force: bool = False) -> Digest:
     geo = f"{location.lat:.3f},{location.lon:.3f}"
 
     async def _weather():
@@ -177,18 +197,20 @@ async def build_digest(cache: TTLCache, location: Location,
         return normalize_places(await get_places(location.lat, location.lon, radius))
 
     async def _books():
-        html, is_search = await fetch_books(term)
-        books = parse_books(html)
-        if not is_search and term:
-            t = term.lower()
-            matched = [b for b in books if t in b.title.lower() or t in b.author.lower()]
-            return matched or books
-        return books
+        if BOOKS_SOURCE == "lan":
+            html, is_search = await fetch_books(term)
+            books = parse_books(html)
+            if not is_search and term:
+                t = term.lower()
+                matched = [b for b in books if t in b.title.lower() or t in b.author.lower()]
+                return matched or books
+            return books
+        return normalize_books(await get_openlibrary(term))
 
     # три источника — параллельно, общее время = максимум, а не сумма
     (weather, w), (places, p), (books, b) = await asyncio.gather(
         _get_source(cache, f"weather:{geo}", _weather, deadline=6.0, force=force),
-        _get_source(cache, f"places:{geo}:{radius}", _places, deadline=10.0, force=force),
+        _get_source(cache, f"places:{geo}:{radius}", _places, deadline=28.0, force=force),
         _get_source(cache, f"books:{term}", _books, deadline=8.0, force=force),
     )
 

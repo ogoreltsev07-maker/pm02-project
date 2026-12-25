@@ -16,9 +16,7 @@ def get(path: str):
 
 
 def _mock_all_ok():
-    respx.route(method="GET", url__startswith=WEATHER_URL).mock(return_value=httpx.Response(200, json=WEATHER_RAW))
-    respx.route(method="POST", url__regex=r"/api/interpreter").mock(return_value=httpx.Response(200, json=PLACES_RAW))
-    respx.route(method="GET", url__regex=r"e\.lanbook\.com").mock(return_value=httpx.Response(200, text=LAN_HTML))
+            "books": respx.route(method="GET", url__regex=r"openlibrary\.org").mock(return_value=httpx.Response(200, json=OL_RAW))
 
 
 def test_digest_200():

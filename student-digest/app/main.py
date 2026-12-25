@@ -1,4 +1,5 @@
-"""FastAPI: интерфейс на /, API /api/digest. Общий HTTP-клиент, кэш городов, прогрев."""
+import logging
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -50,7 +51,7 @@ async def _resolve_cached(city, lat, lon) -> Location:
 
 @app.get("/api/digest")
 async def digest(city: str | None = None, lat: float | None = None, lon: float | None = None,
-                 radius: int = 1200, q: str = LAN_TERM, refresh: bool = False):
+                 radius: int = 2000, q: str = LAN_TERM, refresh: bool = False):
     if lat is not None and not -90 <= lat <= 90:
         raise HTTPException(422, "широта вне диапазона -90..90")
     if lon is not None and not -180 <= lon <= 180:
